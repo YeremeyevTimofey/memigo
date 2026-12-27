@@ -23,8 +23,8 @@ jobs:
     # only, so the test of its native index is skipped here: macos.yml must have passed on this commit before you tag it.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -45,7 +45,7 @@ jobs:
       - name: Checksum
         working-directory: apps/mcp-server/dist
         run: shasum -a 256 memigo.mcpb > memigo.mcpb.sha256
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: apps/mcp-server/dist/memigo.mcpb
       - name: GitHub Release

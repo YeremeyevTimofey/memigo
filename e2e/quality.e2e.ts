@@ -106,6 +106,10 @@ describe('the deployed headers (dist/_headers, built from the template) really w
   });
 });
 
+/** Until the service worker has stored the app. (`waitForFunction` takes the first answer of an async function, even a "not yet".) */
+const waitForOfflineCopy = (page: Page) =>
+  expect.poll(() => page.evaluate(async () => (await caches.keys()).some((k) => k.startsWith('memigo-app-'))), { timeout: 15_000 }).toBe(true);
+
 describe('privacy and offline (acceptance 28, 33, 38)', () => {
   it('makes no request to any other origin, loads no analytics, and blocks fetch, eval and inline script', { tags: ['critical'] }, async () => {
     const context = await browser.newContext();
@@ -150,7 +154,7 @@ describe('privacy and offline (acceptance 28, 33, 38)', () => {
     await page.goto(demo('&screen=skills'), { waitUntil: 'networkidle' });
     await page.evaluate(() => navigator.serviceWorker.ready);
     // first load installs the worker; the cache is full once it is active
-    await page.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith('memigo-app-')), undefined, { timeout: 15_000 });
+    await waitForOfflineCopy(page);
     await page.reload({ waitUntil: 'networkidle' });
     await context.setOffline(true);
     await page.goto(demo('&screen=skills'), { waitUntil: 'load' });
@@ -168,7 +172,7 @@ describe('privacy and offline (acceptance 28, 33, 38)', () => {
     const page = await context.newPage();
     await page.goto(demo(), { waitUntil: 'networkidle' });
     await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith('memigo-app-')), undefined, { timeout: 15_000 });
+    await waitForOfflineCopy(page);
     const redirected = await page.evaluate(async () => {
       const found: string[] = [];
       for (const name of await caches.keys()) {

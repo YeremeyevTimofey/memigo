@@ -41,7 +41,7 @@ git push -u origin main
 |---|---|
 | `README.md`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md` | What visitors read first; the licence; how to report a security hole; how to contribute |
 | `site.config.json`, `package.json`, `package-lock.json`, `tsconfig.base.json`, `vitest*.ts` | One place for addresses; dependencies (the lock file is needed by `npm ci`); shared configuration |
-| `.github/` | Build and release pipelines, issue and pull-request templates, Dependabot |
+| `.github/` | Build and release pipelines, issue and pull-request templates |
 | `.gitignore`, `.gitattributes`, `.editorconfig` | Repository hygiene |
 | `apps/web/` | Landing page, install guide, 404, the app (`src/app`), generators (`src/landing`), the sample knowledge base (`src/demo-data`), starter skills, design tokens, Vite config, `public/` (logo, favicon, OG image, font, screenshots) |
 | `apps/mcp-server/` | The MCP server source, the Claude Desktop manifest, the packing scripts |
