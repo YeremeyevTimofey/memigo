@@ -15,19 +15,19 @@ import { describeIssues, ProfileFrontmatter, type ProcessFrontmatter } from './s
 import { assertAgentNotePath, assertNoteSize } from './policy';
 import { exampleInfo, generateProcessSkill, sortExamples } from './skillgen';
 import { agentsMd, profileMd } from './templates';
-import { LoamError, type KbStore } from './types';
+import { MemigoError, type KbStore } from './types';
 import { isSlug } from './paths';
 import { walk } from './walk';
 
 const requireSlug = (slug: string) => {
-  if (!isSlug(slug)) throw new LoamError(`"${slug}" is not a valid process name. Use the folder name, e.g. weekly-client-report.`);
+  if (!isSlug(slug)) throw new MemigoError(`"${slug}" is not a valid process name. Use the folder name, e.g. weekly-client-report.`);
 };
 
 async function requireProcess(store: KbStore, slug: string, today: string) {
   requireSlug(slug);
   if (!(await store.exists(`processes/${slug}/process.md`))) {
     const known = (await store.listFiles('processes').catch(() => [])).filter((e) => e.kind === 'dir').map((e) => e.name);
-    throw new LoamError(`There is no process "${slug}". ${known.length ? `Known processes: ${known.join(', ')}.` : 'There are no processes yet — run the onboarding interview first.'}`);
+    throw new MemigoError(`There is no process "${slug}". ${known.length ? `Known processes: ${known.join(', ')}.` : 'There are no processes yet — run the onboarding interview first.'}`);
   }
   return loadProcess(store, slug, today);
 }
@@ -54,8 +54,8 @@ export async function planAddExample(
   input: { slug: string; content: string; kind: ExampleKind; today: string },
 ): Promise<{ plan: Plan; path: string }> {
   const proc = await requireProcess(store, input.slug, input.today);
-  if (input.content.trim() === '') throw new LoamError('The example is empty. Paste the text of a finished result.');
-  if (tooBig(input.content)) throw new LoamError('The example is too large (over 200 KB). Use a shorter excerpt.');
+  if (input.content.trim() === '') throw new MemigoError('The example is empty. Paste the text of a finished result.');
+  if (tooBig(input.content)) throw new MemigoError('The example is too large (over 200 KB). Use a shorter excerpt.');
   const files = (await walk(store, `processes/${input.slug}/examples`)).map((f) => exampleInfo(f.path));
   const highest = files.filter((e) => e.kind === input.kind).reduce((m, e) => Math.max(m, e.n), 0);
   const name = `${input.kind}-${String(highest + 1).padStart(2, '0')}.md`;
@@ -70,7 +70,7 @@ export async function planAddExample(
 export async function planDeleteExample(store: KbStore, slug: string, name: string, today: string): Promise<Plan> {
   const proc = await requireProcess(store, slug, today);
   const example = proc.examples.find((e) => e.name === name);
-  if (!example) throw new LoamError(`There is no example "${name}" in "${proc.fm.title}".`);
+  if (!example) throw new MemigoError(`There is no example "${name}" in "${proc.fm.title}".`);
   const plan = newPlan();
   await stage(plan, store, example.path, null, `Delete example ${name}`);
   await stageSkillRebuild(plan, store, proc, proc.examples.filter((e) => e.path !== example.path).map((e) => e.path), today);
@@ -85,8 +85,8 @@ export async function planRecordCorrection(
 ): Promise<Plan> {
   const proc = await requireProcess(store, input.slug, input.today);
   const note = input.note.trim();
-  if (note === '') throw new LoamError('The correction is empty. Say what should be different next time.');
-  if (tooBig(note)) throw new LoamError('The correction is too long. Keep it to a few sentences.');
+  if (note === '') throw new MemigoError('The correction is empty. Say what should be different next time.');
+  if (tooBig(note)) throw new MemigoError('The correction is too long. Keep it to a few sentences.');
   const entries = [
     { date: input.today, run: proc.fm.runs, note, was: input.before?.trim() || undefined, should: input.after?.trim() || undefined },
     ...proc.corrections,
@@ -106,7 +106,7 @@ export async function planRecordCorrection(
 
 export async function planDeleteCorrection(store: KbStore, slug: string, index: number, today: string): Promise<Plan> {
   const proc = await requireProcess(store, slug, today);
-  if (index < 0 || index >= proc.corrections.length) throw new LoamError('That correction no longer exists. Refresh and try again.');
+  if (index < 0 || index >= proc.corrections.length) throw new MemigoError('That correction no longer exists. Refresh and try again.');
   const entries = proc.corrections.filter((_, i) => i !== index);
   const plan = newPlan();
   await stage(plan, store, `processes/${slug}/corrections.md`, renderCorrections(proc.fm.title, entries), 'Delete a correction');
@@ -230,17 +230,17 @@ export async function planUpsertNote(
 ): Promise<Plan> {
   const path = assertAgentNotePath(input.path);
   assertNoteSize(input.content);
-  if (input.content.trim() === '') throw new LoamError('The note is empty. To remove a file, ask the user to do it in the app.');
+  if (input.content.trim() === '') throw new MemigoError('The note is empty. To remove a file, ask the user to do it in the app.');
   const text = input.content.endsWith('\n') ? input.content : `${input.content}\n`;
   if (path === FILE.profile) {
     const { data } = parseDoc(text);
     const result = ProfileFrontmatter.safeParse(data);
-    if (!result.success) throw new LoamError(`profile.md must keep its header (type, name, role, company, tools, updated): ${describeIssues(result.error)}.`);
+    if (!result.success) throw new MemigoError(`profile.md must keep its header (type, name, role, company, tools, updated): ${describeIssues(result.error)}.`);
   }
   const m = /^processes\/([^/]+)\/process\.md$/.exec(path);
   if (m) {
     const doc = parseProcess(text, path);
-    if (doc.fm.slug !== m[1]) throw new LoamError(`The slug in the header (${doc.fm.slug}) must match the folder name (${m[1]}).`);
+    if (doc.fm.slug !== m[1]) throw new MemigoError(`The slug in the header (${doc.fm.slug}) must match the folder name (${m[1]}).`);
   }
   const plan = newPlan();
   await stage(plan, store, path, text, input.reason.trim() || 'Update a note');

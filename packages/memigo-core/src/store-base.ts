@@ -1,6 +1,6 @@
 import { basename, dirname, normalizeRelPath } from './paths';
 import { DIR, FILE } from './constants';
-import { LoamError, NotFoundError, type FileEntry, type HistoryEntry, type KbStore } from './types';
+import { MemigoError, NotFoundError, type FileEntry, type HistoryEntry, type KbStore } from './types';
 
 const HISTORY_PREFIX = `${DIR.history}/`;
 const MAX_HISTORY = 500;
@@ -104,7 +104,7 @@ export abstract class BackedStore implements KbStore {
 
   async restore(entry: HistoryEntry): Promise<void> {
     const parsed = parseHistoryName(basename(entry.path));
-    if (!parsed) throw new LoamError('This history entry is damaged and cannot be restored.');
+    if (!parsed) throw new MemigoError('This history entry is damaged and cannot be restored.');
     const content = await this.readFile(entry.path);
     await this.writeFile(parsed.originalPath, content);
   }

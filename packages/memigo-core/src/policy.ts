@@ -1,6 +1,6 @@
 import { isManagedPath, MAX_NOTE_BYTES } from './constants';
 import { normalizeRelPath } from './paths';
-import { LoamError } from './types';
+import { MemigoError } from './types';
 
 /**
  * What an agent may write with `memigo_upsert_note`. Everything that has a dedicated, safer path
@@ -10,7 +10,7 @@ import { LoamError } from './types';
 export function assertAgentNotePath(input: string): string {
   const path = normalizeRelPath(input);
   const refuse = (why: string): never => {
-    throw new LoamError(`Cannot write ${path}: ${why}`);
+    throw new MemigoError(`Cannot write ${path}: ${why}`);
   };
   if (!/\.md$/i.test(path)) refuse('only markdown (.md) notes can be written this way.');
   if (isManagedPath(path)) refuse("this folder belongs to Memigo and is managed by the app.");
@@ -23,6 +23,6 @@ export function assertAgentNotePath(input: string): string {
 
 export function assertNoteSize(content: string): void {
   if (new TextEncoder().encode(content).length > MAX_NOTE_BYTES) {
-    throw new LoamError('The note is too large (over 200 KB). Split it into smaller notes.');
+    throw new MemigoError('The note is too large (over 200 KB). Split it into smaller notes.');
   }
 }

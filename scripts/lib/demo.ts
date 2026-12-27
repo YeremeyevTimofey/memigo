@@ -14,7 +14,7 @@ import {
   planSyncAgentSkills,
   README_MD,
   type AuditEntry,
-} from '../../packages/loam-core/src';
+} from '../../packages/memigo-core/src';
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const KB_DIR = path.join(REPO, 'apps/web/src/demo-data/kb');
@@ -87,7 +87,7 @@ export async function buildDemoBase(): Promise<Map<string, string>> {
 
   // The imported skill arrived from a file, was scanned (long, so a warning) and then reviewed by the agent.
   const imported = readFileSync(path.join(KB_DIR, 'skills/competitor-snapshot/SKILL.md'), 'utf8');
-  const { sha256Hex } = await import('../../packages/loam-core/src');
+  const { sha256Hex } = await import('../../packages/memigo-core/src');
   const hash = await sha256Hex(imported);
   audit.push(
     { time: '2026-09-22T15:40:00.000Z', action: 'import', skill: 'competitor-snapshot', source: 'imported', scanner: 'warn', verdict: null, hash, detail: 'origin: file' },

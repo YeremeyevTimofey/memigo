@@ -1,4 +1,4 @@
-import { BackedStore, dirname, basename, type FileEntry } from '@loam/core';
+import { BackedStore, dirname, basename, type FileEntry } from '@memigo/core';
 import type { Folder } from './folder';
 
 const JUNK = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini']);

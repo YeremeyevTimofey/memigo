@@ -1,4 +1,4 @@
-import { scanSkill, parseDoc, YELLOW_MESSAGE, type Finding, type ImportResult, type Skill } from '@loam/core';
+import { scanSkill, parseDoc, YELLOW_MESSAGE, type Finding, type ImportResult, type Skill } from '@memigo/core';
 import { ShieldAlert, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { useMemo } from 'react';
 import { reviewCommand } from '../lib/links';

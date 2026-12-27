@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { LoamError, unifiedDiff, applyPlan, planSyncAgentSkills, touchesSkills, type Plan } from '@loam/core';
+import { MemigoError, unifiedDiff, applyPlan, planSyncAgentSkills, touchesSkills, type Plan } from '@memigo/core';
 import { ZodError, type z } from 'zod';
 import type { Ctx, Ready } from '../context';
 import { withFolderLock } from '../folder-lock';
@@ -51,7 +51,7 @@ export function defineTool<S extends Shape>(server: McpServer, ctx: Ctx, def: To
 }
 
 export function describeError(error: unknown): string {
-  if (error instanceof LoamError) return error.message;
+  if (error instanceof MemigoError) return error.message;
   if (error instanceof ZodError) {
     return `The input is not valid: ${error.issues.map((i) => `${i.path.join('.') || 'value'} ${i.message}`).join('; ')}.`;
   }

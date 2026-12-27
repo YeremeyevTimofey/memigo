@@ -3,7 +3,7 @@ import { FILE, PLACEHOLDER } from './constants';
 import { countWords } from './frontmatter';
 import { newPlan, readOrNull, stage, type Plan } from './plan';
 import { hasNonLatinLetter, mentionsShortName, mentionsWithEndings } from './words';
-import { LoamError, type KbStore } from './types';
+import { MemigoError, type KbStore } from './types';
 
 /**
  * What the user's assistant should know about the people and things around their work, in a few small files that all
@@ -332,7 +332,7 @@ export async function planUpsertContext(store: KbStore, rawInput: ContextUpsertI
   });
   const entryWords = countWords(line.replace(/^- /, ''));
   if (entryWords > MAX_ENTRY_WORDS) {
-    throw new LoamError(
+    throw new MemigoError(
       `The entry for "${clean(input.name)}" is ${entryWords} words; one entry may have up to ${MAX_ENTRY_WORDS}. Keep the part an assistant needs every time and shorten the rest. Longer background belongs in a note that the entry names.`,
     );
   }

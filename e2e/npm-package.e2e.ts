@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { applyPlan, planScaffold } from '../packages/loam-core/src';
+import { applyPlan, planScaffold } from '../packages/memigo-core/src';
 import { NodeStore } from '../apps/mcp-server/src/node-store';
 import { REPO } from './harness';
 

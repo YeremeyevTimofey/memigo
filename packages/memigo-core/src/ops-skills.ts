@@ -15,7 +15,7 @@ import {
 } from './skills';
 import { buildCreatedSkillBody, defaultSkillDescription } from './skillgen';
 import { isSlug, slugify } from './paths';
-import { LoamError, type KbStore } from './types';
+import { MemigoError, type KbStore } from './types';
 
 export interface ImportResult {
   /** The skill is (or, once the plan is applied, will be) added. */
@@ -142,7 +142,7 @@ export async function planImportSkill(
 export async function planDeleteSkill(store: KbStore, name: string): Promise<Plan> {
   const path = `skills/${name}/SKILL.md`;
   const raw = await readOrNull(store, path);
-  if (raw === null) throw new LoamError(`There is no skill called "${name}" in your library.`);
+  if (raw === null) throw new MemigoError(`There is no skill called "${name}" in your library.`);
   const plan = newPlan();
   await stage(plan, store, path, null, `Delete the skill "${name}"`);
   await unlinkSkill(plan, store, name);
@@ -203,14 +203,14 @@ export async function planCreateSkill(store: KbStore, input: CreateSkillInput): 
   const allSteps = proc ? stepsOf(proc.doc) : [];
   const chosen = input.steps?.length ? [...new Set(input.steps)].sort((a, b) => a - b) : [];
   for (const n of chosen) {
-    if (n < 1 || n > allSteps.length) throw new LoamError(`"${proc?.fm.title}" has ${allSteps.length} step${allSteps.length === 1 ? '' : 's'}, so there is no step ${n}.`);
+    if (n < 1 || n > allSteps.length) throw new MemigoError(`"${proc?.fm.title}" has ${allSteps.length} step${allSteps.length === 1 ? '' : 's'}, so there is no step ${n}.`);
   }
   const wholeProcess = chosen.length === 0 || chosen.length === allSteps.length;
   const covered = wholeProcess ? allSteps : chosen.map((n) => allSteps[n - 1]!);
 
   const base = input.name?.trim() || (proc ? (wholeProcess ? proc.slug : `${proc.slug}-step-${chosen.join('-')}`) : '');
   const name = slugify(base);
-  if (!name || !isSlug(name)) throw new LoamError('Give the skill a name made of lowercase letters, digits and hyphens, for example weekly-client-report.');
+  if (!name || !isSlug(name)) throw new MemigoError('Give the skill a name made of lowercase letters, digits and hyphens, for example weekly-client-report.');
   const path = `skills/${name}/SKILL.md`;
   const existing = await readOrNull(store, path);
   if (existing !== null) {
@@ -220,21 +220,21 @@ export async function planCreateSkill(store: KbStore, input: CreateSkillInput): 
     } catch {
       /* damaged file */
     }
-    if (source === 'imported') throw new LoamError(`"${name}" is a skill the user imported. Choose another name.`);
-    if (!input.replace) throw new LoamError(`There is already a skill "${name}". To change it, ask the user and call again with replace: true. Otherwise choose another name.`);
+    if (source === 'imported') throw new MemigoError(`"${name}" is a skill the user imported. Choose another name.`);
+    if (!input.replace) throw new MemigoError(`There is already a skill "${name}". To change it, ask the user and call again with replace: true. Otherwise choose another name.`);
   }
 
   let body = input.instructions?.trim() ?? '';
   if (body === '') {
-    if (!proc) throw new LoamError('A skill that does not come from a process needs its instructions: pass them in `instructions`.');
+    if (!proc) throw new MemigoError('A skill that does not come from a process needs its instructions: pass them in `instructions`.');
     const newestGood = proc.examples.find((e) => e.kind === 'good');
     const example = newestGood ? await readOrNull(store, newestGood.path) : null;
     body = buildCreatedSkillBody({ doc: proc.doc, steps: covered, corrections: proc.corrections, example: example ?? undefined });
   }
-  if (new TextEncoder().encode(body).length > MAX_NOTE_BYTES) throw new LoamError('The skill text is too long. Keep it under about 200 KB.');
+  if (new TextEncoder().encode(body).length > MAX_NOTE_BYTES) throw new MemigoError('The skill text is too long. Keep it under about 200 KB.');
   const description = (input.description?.trim() || (proc ? defaultSkillDescription(proc.doc) : '')).replace(/\s+/g, ' ');
-  if (description === '') throw new LoamError('A skill needs a description: what it does and when to use it.');
-  if (description.length > 1024) throw new LoamError('The description is longer than 1024 characters. Shorten it: one or two sentences on what the skill does and when to use it.');
+  if (description === '') throw new MemigoError('A skill needs a description: what it does and when to use it.');
+  if (description.length > 1024) throw new MemigoError('The description is longer than 1024 characters. Shorten it: one or two sentences on what the skill does and when to use it.');
 
   const fm: SkillFrontmatter = {
     name,
@@ -266,7 +266,7 @@ export async function planCreateSkill(store: KbStore, input: CreateSkillInput): 
 async function loadProcessFor(store: KbStore, slug: string, today: string) {
   if (!isSlug(slug) || !(await store.exists(`processes/${slug}/process.md`))) {
     const known = (await store.listFiles('processes').catch(() => [])).filter((e) => e.kind === 'dir').map((e) => e.name);
-    throw new LoamError(`There is no process "${slug}". ${known.length ? `Known processes: ${known.join(', ')}.` : 'There are no processes yet.'}`);
+    throw new MemigoError(`There is no process "${slug}". ${known.length ? `Known processes: ${known.join(', ')}.` : 'There are no processes yet.'}`);
   }
   return loadProcess(store, slug, today);
 }
@@ -283,12 +283,12 @@ export async function planSetSkillReview(
   input: { name: string; verdict: string; note: string; today: string },
 ): Promise<Plan> {
   const verdict = ReviewVerdict.safeParse(input.verdict);
-  if (!verdict.success) throw new LoamError('The verdict must be one of: safe, suspicious, unsafe.');
+  if (!verdict.success) throw new MemigoError('The verdict must be one of: safe, suspicious, unsafe.');
   const path = `skills/${input.name}/SKILL.md`;
   const raw = await readOrNull(store, path);
-  if (raw === null) throw new LoamError(`There is no imported skill called "${input.name}".`);
+  if (raw === null) throw new MemigoError(`There is no imported skill called "${input.name}".`);
   const skill = parseSkill(path, raw, 'library');
-  if (skill.fm.source !== 'imported') throw new LoamError(`"${input.name}" is not an imported skill, so it has no review.`);
+  if (skill.fm.source !== 'imported') throw new MemigoError(`"${input.name}" is not an imported skill, so it has no review.`);
   const note = input.note.replace(/\s+/g, ' ').trim().slice(0, 300);
   const fm: SkillFrontmatter = { ...skill.fm, reviewed: true, review_verdict: verdict.data, review_note: note };
   const plan = newPlan();

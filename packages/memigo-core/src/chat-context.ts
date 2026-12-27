@@ -7,7 +7,7 @@ import { getSection, parseSteps, splitSections, SECTION_HEADINGS, SECTION_KEYS, 
 import { findSecretLike } from './scanner';
 import { newestFirstUnique } from './skillgen';
 import { IMPORTED_NOTICE_CHAT, loadSkills, wrapImported } from './skills';
-import { LoamError, NotFoundError, type KbStore } from './types';
+import { MemigoError, NotFoundError, type KbStore } from './types';
 
 /**
  * "Copy for any chat": the context of one process or skill as one piece of text a person pastes into a chat that
@@ -160,7 +160,7 @@ export async function buildProcessChatBundle(store: KbStore, slug: string, today
   try {
     proc = await loadProcess(store, slug, today);
   } catch (error) {
-    if (error instanceof NotFoundError) throw new LoamError(`There is no process "${slug}" in this folder.`);
+    if (error instanceof NotFoundError) throw new MemigoError(`There is no process "${slug}" in this folder.`);
     throw error;
   }
   const title = proc.fm.title;
@@ -251,7 +251,7 @@ export async function buildProcessChatBundle(store: KbStore, slug: string, today
 export async function buildSkillChatBundle(store: KbStore, name: string, today: string): Promise<ChatBundle> {
   const { skills } = await loadSkills(store);
   const skill = skills.find((s) => s.name === name && s.kind === 'library') ?? skills.find((s) => s.name === name);
-  if (!skill) throw new LoamError(`There is no skill "${name}" in this folder.`);
+  if (!skill) throw new MemigoError(`There is no skill "${name}" in this folder.`);
   // A skill built from a process points at files; the process itself is what a chat needs.
   if (skill.kind === 'process') return buildProcessChatBundle(store, skill.name, today);
 

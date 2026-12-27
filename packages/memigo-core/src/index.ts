@@ -1,6 +1,6 @@
-// Public surface of @loam/core. The tokenizer-heavy modules live in their own entry points:
-//   @loam/core/lint    Context Lint (pulls in the tokenizer)
-//   @loam/core/tokens  countTokens
+// Public surface of @memigo/core. The tokenizer-heavy modules live in their own entry points:
+//   @memigo/core/lint    Context Lint (pulls in the tokenizer)
+//   @memigo/core/tokens  countTokens
 export * from './types';
 export * from './constants';
 export * from './paths';

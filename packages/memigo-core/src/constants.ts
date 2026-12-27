@@ -115,4 +115,4 @@ export const SOURCE_RULE_AGENT = "In drafts and reports, use only names, dates, 
 export const APP_URL = 'https://memigo.org/app';
 
 /** The public repository: source, documentation and the place to report a problem. Checked against site.config.json by `npm run check:rules`. */
-export const REPO_URL = 'https://github.com/YeremeyevTimofey/Memigo';
+export const REPO_URL = 'https://github.com/YeremeyevTimofey/memigo';

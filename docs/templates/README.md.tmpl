@@ -109,9 +109,9 @@ The demo is a fictional account manager, Sarah, at a 20-person marketing agency.
 |---|---|
 | Your data never leaves your machine | The app page ships a Content-Security-Policy with `connect-src 'none'`; tests record every request; a static audit ([`scripts/check-rules.mjs`](scripts/check-rules.mjs)) finds no network calls in the app, the server or the core |
 | No account, no server | The site is static files; there is no backend dependency |
-| Other people's skills are checked | One scanner ([`scanner.ts`](packages/loam-core/src/scanner.ts)), shared by the app and the server, tested against [malicious skills](packages/loam-core/test/fixtures/malicious) for every high-risk category, look-alike letters, hidden characters and more |
+| Other people's skills are checked | One scanner ([`scanner.ts`](packages/memigo-core/src/scanner.ts)), shared by the app and the server, tested against [malicious skills](packages/memigo-core/test/fixtures/malicious) for every high-risk category, look-alike letters, hidden characters and more |
 | A review never grants anything | The agent's verdict is information only; it is not used in any access decision |
-| "Copy for any chat" is one-way | It shows the exact text first, flags anything that looks like a key or a password, wraps imported skills as data, and a static rule forbids any write in that code ([`chat-context.ts`](packages/loam-core/src/chat-context.ts)) |
+| "Copy for any chat" is one-way | It shows the exact text first, flags anything that looks like a key or a password, wraps imported skills as data, and a static rule forbids any write in that code ([`chat-context.ts`](packages/memigo-core/src/chat-context.ts)) |
 | The extension only touches your folder | Paths are normalised and checked again through symlinks ([`node-store.ts`](apps/mcp-server/src/node-store.ts)); tests try `../`, absolute paths and links |
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#privacy-each-claim-and-how-it-is-checked). Found a hole in the scanner? Please read [SECURITY.md](SECURITY.md) and [report it privately]({{securityUrl}}).
@@ -122,7 +122,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#privacy-each-claim-and-how-
 |---|---|
 | [`apps/web/`](apps/web) | landing page, install guide, the app (React), [sample knowledge base](apps/web/src/demo-data/kb) |
 | [`apps/mcp-server/`](apps/mcp-server) | the MCP server, packed as `memigo.mcpb` (Claude Desktop) and as the npm package [`{{npmPackage}}`]({{npmUrl}}) |
-| [`packages/loam-core/`](packages/loam-core) | schema, scanner, processes and skills, context: shared by the app and the server |
+| [`packages/memigo-core/`](packages/memigo-core) | schema, scanner, processes and skills, context: shared by the app and the server |
 | [`e2e/`](e2e) · [`scripts/`](scripts) | browser tests (Chromium, Firefox, WebKit) and build tooling |
 | [`docs/`](docs) | architecture, development, publishing, acceptance criteria |
 | [`site.config.json`](site.config.json) | every address (domain, repository, package name) in one place |

@@ -1,6 +1,6 @@
 import { promises as fs, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { BackedStore, LoamError, type FileEntry } from '@loam/core';
+import { BackedStore, MemigoError, type FileEntry } from '@memigo/core';
 
 const JUNK = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini']);
 
@@ -26,7 +26,7 @@ export class NodeStore extends BackedStore {
       real = realpathSync.native(resolved);
       if (!statSync(real).isDirectory()) throw new Error('not a directory');
     } catch {
-      throw new LoamError(
+      throw new MemigoError(
         `The knowledge base folder "${folder}" does not exist or is not a folder. Check the folder in your agent's Memigo settings (Claude Desktop: the extension's folder setting; other agents: the --folder path in the MCP configuration) and choose or type it again.`,
       );
     }
@@ -43,19 +43,19 @@ export class NodeStore extends BackedStore {
   /** Absolute path for a relative one, after proving it cannot leave the root. */
   private async safe(rel: string): Promise<string> {
     const target = path.join(this.root, ...rel.split('/'));
-    if (!this.inside(target)) throw new LoamError(`"${rel}" is outside the knowledge base folder.`);
+    if (!this.inside(target)) throw new MemigoError(`"${rel}" is outside the knowledge base folder.`);
     let probe = target;
     for (;;) {
       try {
         const real = await fs.realpath(probe);
         if (!this.inside(real)) {
-          throw new LoamError(
+          throw new MemigoError(
             `"${rel}" leads outside the knowledge base folder (through a link). If you did not make a link, the folder path in your agent's Memigo settings may be written differently from the folder's real name (capital letters count): choose the folder again with the folder picker.`,
           );
         }
         return target;
       } catch (error) {
-        if (error instanceof LoamError) throw error;
+        if (error instanceof MemigoError) throw error;
         const parent = path.dirname(probe);
         if (parent === probe) return target;
         probe = parent;

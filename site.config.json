@@ -3,7 +3,7 @@
   "siteUrl": "https://memigo.org",
   "github": {
     "owner": "YeremeyevTimofey",
-    "repo": "Memigo",
+    "repo": "memigo",
     "branch": "main"
   },
   "npmPackage": "memigo-mcp",

@@ -9,7 +9,7 @@ import {
   countWords,
   FILE,
   isMentioned,
-  LoamError,
+  MemigoError,
   loadContext,
   MAX_ENTRY_WORDS,
   mentions,
@@ -300,7 +300,7 @@ describe('remembering one entry (memigo_upsert_context)', () => {
     await expect(planUpsertContext(store, { kind: 'people', name: 'Marco', notes: long, aliases: [], remove: false })).rejects.toThrow(
       new RegExp(`up to ${MAX_ENTRY_WORDS}.*Keep the part an assistant needs every time`),
     );
-    await expect(planUpsertContext(store, { kind: 'people', name: 'Marco', notes: long, aliases: [], remove: false })).rejects.toBeInstanceOf(LoamError);
+    await expect(planUpsertContext(store, { kind: 'people', name: 'Marco', notes: long, aliases: [], remove: false })).rejects.toBeInstanceOf(MemigoError);
     expect(await store.exists(FILE.people)).toBe(false);
   });
 

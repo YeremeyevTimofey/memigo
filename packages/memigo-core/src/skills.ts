@@ -2,7 +2,7 @@ import { AGENT_SKILL_PREFIX, AGENT_SKILL_ROOTS } from './constants';
 import { agentSkillFile } from './paths';
 import { countWords, parseDoc, stringifyDoc } from './frontmatter';
 import { describeIssues, SkillFrontmatter } from './schema';
-import { LoamError, type KbStore } from './types';
+import { MemigoError, type KbStore } from './types';
 import { walk } from './walk';
 
 export interface Skill {
@@ -20,7 +20,7 @@ export interface Skill {
 export function parseSkill(path: string, text: string, kind: Skill['kind']): Skill {
   const { data, body } = parseDoc(text);
   const result = SkillFrontmatter.safeParse(data);
-  if (!result.success) throw new LoamError(`${path} is not a valid skill: ${describeIssues(result.error)}.`);
+  if (!result.success) throw new MemigoError(`${path} is not a valid skill: ${describeIssues(result.error)}.`);
   return { name: result.data.name, path, kind, fm: result.data, body, raw: text, words: countWords(body) };
 }
 

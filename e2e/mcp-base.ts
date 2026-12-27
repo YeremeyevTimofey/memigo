@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { applyPlan, planScaffold } from '../packages/loam-core/src';
+import { applyPlan, planScaffold } from '../packages/memigo-core/src';
 import { createContext } from '../apps/mcp-server/src/context';
 import { NodeStore } from '../apps/mcp-server/src/node-store';
-import { createLoamServer } from '../apps/mcp-server/src/server';
+import { createMemigoServer } from '../apps/mcp-server/src/server';
 
 const walk = (dir: string, base = dir): string[] =>
   readdirSync(dir).flatMap((name) => {
@@ -47,7 +47,7 @@ export async function buildBaseWithAgent(): Promise<Record<string, string>> {
     const today = new Date().toISOString().slice(0, 10);
     await applyPlan(store, await planScaffold(store, today));
     const ctx = createContext(dir);
-    const server = createLoamServer(ctx);
+    const server = createMemigoServer(ctx);
     const [a, b] = InMemoryTransport.createLinkedPair();
     const client = new Client({ name: 'e2e', version: '0' });
     await Promise.all([server.connect(a), client.connect(b)]);

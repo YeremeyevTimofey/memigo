@@ -1,4 +1,4 @@
-import { FILE, todayIso, LoamError } from '@loam/core';
+import { FILE, todayIso, MemigoError } from '@memigo/core';
 import path from 'node:path';
 import { NodeStore } from './node-store';
 import { SearchIndex } from './search/search-index';
@@ -41,6 +41,6 @@ export function createContext(folder: string | undefined, options: { forceBasicS
     const search = new SearchIndex(store, path.join(store.root, ...FILE.index.split('/')), { forceBasic: options.forceBasicSearch });
     return { problem: null, ready: { store, search, today: () => todayIso() }, lock };
   } catch (error) {
-    return { problem: error instanceof LoamError ? error.message : `Could not open the knowledge base: ${(error as Error).message}`, ready: null, lock };
+    return { problem: error instanceof MemigoError ? error.message : `Could not open the knowledge base: ${(error as Error).message}`, ready: null, lock };
   }
 }

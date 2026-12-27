@@ -11,7 +11,7 @@ import {
   generateProcessSkill,
   InterviewInput,
   loadKb,
-  LoamError,
+  MemigoError,
   MemoryStore,
   planAddExample,
   planCreateSkill,
@@ -237,7 +237,7 @@ describe('a process for a chat', () => {
 
   it('refuses a process that is not there, in words a person can read', async () => {
     const store = await baseWithProcess();
-    await expect(buildProcessChatBundle(store, 'nope', TODAY)).rejects.toThrow(LoamError);
+    await expect(buildProcessChatBundle(store, 'nope', TODAY)).rejects.toThrow(MemigoError);
     await expect(buildProcessChatBundle(store, 'nope', TODAY)).rejects.toThrow(/no process "nope"/);
   });
 

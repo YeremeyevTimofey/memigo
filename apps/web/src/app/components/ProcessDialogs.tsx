@@ -6,7 +6,7 @@ import {
   planAddExample,
   planUpdateProcessMeta,
   type ProcessInfo,
-} from '@loam/core';
+} from '@memigo/core';
 import { useEffect, useState } from 'react';
 import { useApp } from '../context';
 import { Button } from './ui/button';

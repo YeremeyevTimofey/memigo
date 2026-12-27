@@ -26,7 +26,7 @@ import {
   touchesSkills,
   loadSkills,
   InterviewInput,
-  LoamError,
+  MemigoError,
   REPO_URL,
   type Plan,
 } from '../src';
@@ -235,7 +235,7 @@ describe('learning loop (acceptance 13, 15, 16, 17)', () => {
   it('gives helpful errors for unknown processes and empty input', async () => {
     const store = await setup();
     await expect(planRecordCorrection(store, { slug: 'nope', note: 'x', today: TODAY })).rejects.toThrow(/Known processes: .*weekly-client-report/);
-    await expect(planRecordCorrection(store, { slug: 'weekly-client-report', note: '  ', today: TODAY })).rejects.toThrow(LoamError);
+    await expect(planRecordCorrection(store, { slug: 'weekly-client-report', note: '  ', today: TODAY })).rejects.toThrow(MemigoError);
     await expect(planAddExample(store, { slug: 'weekly-client-report', content: ' ', kind: 'good', today: TODAY })).rejects.toThrow(/empty/);
   });
   it('editing the profile keeps sections the person added themselves', async () => {

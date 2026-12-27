@@ -2,7 +2,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { checkReport } from './check';
 import { parseCli, USAGE } from './cli';
 import { createContext } from './context';
-import { createLoamServer, SERVER_VERSION } from './server';
+import { createMemigoServer, SERVER_VERSION } from './server';
 
 // stdout carries the protocol. Anything meant for a human goes to stderr (--help, --version and --check excepted).
 const cli = parseCli(process.argv.slice(2), process.env);
@@ -30,7 +30,7 @@ if (cli.kind === 'check') {
 
 if (ctx.problem) process.stderr.write(`[memigo] ${ctx.problem}\n`);
 
-const server = createLoamServer(ctx);
+const server = createMemigoServer(ctx);
 await server.connect(new StdioServerTransport());
 process.stderr.write(`[memigo] ready${ctx.ready ? ` — ${ctx.ready.store.root}` : ''}\n`);
 // Build the search index in the background so the first search is fast.

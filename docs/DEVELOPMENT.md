@@ -40,7 +40,7 @@ apps/web/                   index.html (landing), install.html, 404.html, app/in
   src/demo-data/kb/         the sample knowledge base (authored files + files derived by npm run demo:build)
   _headers.template         security headers (analytics host filled in at build time)
 apps/mcp-server/            src/ (server, CLI, tools), manifest.json (Claude Desktop), scripts/ (build, pack)
-packages/loam-core/         schema, scanner, processes and skills, context, lint, KbStore: shared by app and server
+packages/memigo-core/         schema, scanner, processes and skills, context, lint, KbStore: shared by app and server
 e2e/                        browser tests and the npm package test
 scripts/                    demo data, assets, screenshots, rules audit, README generator
 ```
@@ -49,11 +49,11 @@ scripts/                    demo data, assets, screenshots, rules audit, README 
 
 - **An address** (domain, repository, package name): edit `site.config.json`, then `npm run readme && npm run build`.
 - **A link into the repository** (a file, a folder or a heading on GitHub): in the pages write `{{file:docs/ARCHITECTURE.md#context-lint}}` or `{{dir:apps/mcp-server}}`; in the app use `repoFile('…')` / `repoDir('…')` from `lib/links.ts`; in `README.md.tmpl` and the other markdown files use ordinary relative links. All of them are built from `site.config.json` (owner, repo, branch) and `npm run check:rules` fails if one points at a file, folder or heading that does not exist. The few addresses typed by hand in markdown and yaml (`CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/config.yml`) are checked against the config too.
-- **The interview**: `packages/loam-core/src/interview.ts`. Users get it through *Profile → Redo interview → Update interview script* (shown only when the script in their folder is not the newest); the server reads the copy in their folder.
-- **Skills and processes**: Memigo ships no ready-made skills and makes none by itself. A skill is made when the user asks (`planCreateSkill` in `ops-skills.ts`, body from `buildCreatedSkillBody` in `skillgen.ts`; a test checks that it passes the scanner, names no Memigo tool and points at no path in the folder). A process is a pipeline: the Steps section of `process.md` (`parseSteps` / `renderSteps` in `process.ts`) and the rules the agent follows to keep them are in `templates.ts` (AGENTS.md) and the description of `memigo_add_process`. The search for the skill or process that fits a task is `packages/loam-core/src/skill-find.ts`; what the agent says about processes and skills after the interview is `skillsIntroForAgent` in `ops-interview.ts`.
+- **The interview**: `packages/memigo-core/src/interview.ts`. Users get it through *Profile → Redo interview → Update interview script* (shown only when the script in their folder is not the newest); the server reads the copy in their folder.
+- **Skills and processes**: Memigo ships no ready-made skills and makes none by itself. A skill is made when the user asks (`planCreateSkill` in `ops-skills.ts`, body from `buildCreatedSkillBody` in `skillgen.ts`; a test checks that it passes the scanner, names no Memigo tool and points at no path in the folder). A process is a pipeline: the Steps section of `process.md` (`parseSteps` / `renderSteps` in `process.ts`) and the rules the agent follows to keep them are in `templates.ts` (AGENTS.md) and the description of `memigo_add_process`. The search for the skill or process that fits a task is `packages/memigo-core/src/skill-find.ts`; what the agent says about processes and skills after the interview is `skillsIntroForAgent` in `ops-interview.ts`.
 - **The sample base**: edit the authored files in `apps/web/src/demo-data/kb/` (profile, process, corrections, examples, context, the imported skill; the two created skills are made by `scripts/lib/demo.ts`), then `npm run demo:build`. Keep it believable.
 - **A new agent in the connect screen**: add it to `AGENTS` and `connectFor` in `apps/web/src/app/lib/agents.ts`, with tests in `apps/web/test/agents.test.ts`.
-- **A scanner rule**: `packages/loam-core/src/scanner.ts`. Add a fixture under `packages/loam-core/test/fixtures/` and a test; also add a benign sentence that must keep passing.
+- **A scanner rule**: `packages/memigo-core/src/scanner.ts`. Add a fixture under `packages/memigo-core/test/fixtures/` and a test; also add a benign sentence that must keep passing.
 - **Colours**: only in `apps/web/src/styles/tokens.css` (`check:rules` fails on a hard-coded colour).
 
 ## CI and deploys

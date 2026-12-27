@@ -38,7 +38,7 @@ const grep = (code, re) => [...code.matchAll(re)].map((m) => m[0].slice(0, 80));
 const under = (dir, exts) => (existsSync(path.join(root, dir)) ? walk(path.join(root, dir)).filter((f) => exts.some((e) => f.endsWith(e))) : []);
 const webSrc = under('apps/web/src', ['.ts', '.tsx', '.css']).filter((f) => !/demo-data/.test(f));
 const appCode = under('apps/web/src/app', ['.ts', '.tsx']);
-const coreCode = under('packages/loam-core/src', ['.ts']);
+const coreCode = under('packages/memigo-core/src', ['.ts']);
 const serverCode = under('apps/mcp-server/src', ['.ts']);
 const allProductCode = [...appCode, ...coreCode, ...serverCode];
 
@@ -81,13 +81,13 @@ rule('public texts name only the agents in "testedAgents" (site.config.json)', '
 // --- the one rule against made-up names, dates, numbers and promises is said the same way in the pasted chat text and in the MCP
 // server's instructions (testing real agents showed both places need it; the two must not drift apart)
 rule('the chat text and the MCP instructions both carry the rule against made-up names, dates, numbers and promises', '0.2.0', (() => {
-  const constants = read(path.join(root, 'packages/loam-core/src/constants.ts'));
+  const constants = read(path.join(root, 'packages/memigo-core/src/constants.ts'));
   const bad = [];
   for (const name of ['SOURCE_RULE_CHAT', 'SOURCE_RULE_AGENT']) {
     const line = constants.split('\n').find((l) => l.startsWith(`export const ${name}`)) ?? '';
     if (!/names, dates, numbers and promises/.test(line) || !/otherwise leave them out/.test(line)) bad.push(`constants.ts: ${name} is missing or lost its words`);
   }
-  if (!/SOURCE_RULE_CHAT/.test(read(path.join(root, 'packages/loam-core/src/chat-context.ts')).replace(/import[^\n]*\n/g, ''))) bad.push('chat-context.ts does not use SOURCE_RULE_CHAT');
+  if (!/SOURCE_RULE_CHAT/.test(read(path.join(root, 'packages/memigo-core/src/chat-context.ts')).replace(/import[^\n]*\n/g, ''))) bad.push('chat-context.ts does not use SOURCE_RULE_CHAT');
   if (!/\$\{SOURCE_RULE_AGENT\}/.test(read(path.join(root, 'apps/mcp-server/src/server.ts')))) bad.push('server.ts instructions do not carry SOURCE_RULE_AGENT');
   return bad;
 })());
@@ -95,10 +95,10 @@ rule('the chat text and the MCP instructions both carry the rule against made-up
 // --- §15 / acceptance 28: no outgoing network calls anywhere in the product
 // scanner.ts is exempt: it lists these words as patterns to detect in other people's skills; it calls none of them.
 rule('no network calls in the app, the MCP server or the core', '28', scan(
-  allProductCode.filter((f) => !f.endsWith('loam-core/src/scanner.ts')),
+  allProductCode.filter((f) => !f.endsWith('memigo-core/src/scanner.ts')),
   (code) => grep(stripComments(code), /\bfetch\s*\(|XMLHttpRequest|\bWebSocket\b|EventSource|sendBeacon|node:(https?|net|dgram|dns|tls|http2)\b|require\(['"](https?|net|dgram|dns|tls)['"]\)|child_process|\bnavigator\.connection\b/g),
 ));
-const URL_ALLOWED = new Set(['apps/web/src/app/lib/links.ts', 'packages/loam-core/src/constants.ts']);
+const URL_ALLOWED = new Set(['apps/web/src/app/lib/links.ts', 'packages/memigo-core/src/constants.ts']);
 rule('URLs in code are only links shown to people (allow-listed files)', '28', scan(
   allProductCode.filter((f) => !URL_ALLOWED.has(rel(f))),
   (code) => grep(stripComments(code), /https?:\/\/[^\s'"`)]+/g),
@@ -159,29 +159,29 @@ rule('the manifest advertises only memigo_* tools', '12', JSON.parse(read(path.j
 
 // --- acceptance 25 / §14.5: a review verdict never decides access
 const VERDICT_OK = new Set([
-  'packages/loam-core/src/schema.ts', 'packages/loam-core/src/skills.ts', 'packages/loam-core/src/ops-skills.ts', 'packages/loam-core/src/lint.ts',
+  'packages/memigo-core/src/schema.ts', 'packages/memigo-core/src/skills.ts', 'packages/memigo-core/src/ops-skills.ts', 'packages/memigo-core/src/lint.ts',
   'apps/web/src/app/screens/Skills.tsx', 'apps/web/src/app/components/SkillDialogs.tsx',
-  'packages/loam-core/src/chat-context.ts', // only to say "not reviewed yet" in a notice; the copy is made either way
+  'packages/memigo-core/src/chat-context.ts', // only to say "not reviewed yet" in a notice; the copy is made either way
 ]);
 rule('review verdicts are only recorded and shown, never used for access', '25', scan(
   [...allProductCode],
   (code, f) => (VERDICT_OK.has(rel(f)) ? [] : grep(stripComments(code), /review_verdict|\.reviewed\b/g)),
 ));
-rule('the code says why a verdict grants nothing', '25', /must never be used as an access check/.test(read(path.join(root, 'packages/loam-core/src/ops-skills.ts'))) ? [] : ['comment missing in ops-skills.ts']);
+rule('the code says why a verdict grants nothing', '25', /must never be used as an access check/.test(read(path.join(root, 'packages/memigo-core/src/ops-skills.ts'))) ? [] : ['comment missing in ops-skills.ts']);
 rule('verdict and reviewed are not read inside the scanner, the write policy or the stores', '25', scan(
-  ['scanner.ts', 'policy.ts', 'store-base.ts'].map((f) => path.join(root, 'packages/loam-core/src', f)).concat(under('apps/mcp-server/src', ['node-store.ts'])),
+  ['scanner.ts', 'policy.ts', 'store-base.ts'].map((f) => path.join(root, 'packages/memigo-core/src', f)).concat(under('apps/mcp-server/src', ['node-store.ts'])),
   (code) => grep(stripComments(code), /review_verdict|reviewed/g),
 ));
 
-// --- §4.2: one scanner, one lint, in loam-core only
-rule('the scanner and the lint rules exist only in loam-core', '§4.2', scan(
+// --- §4.2: one scanner, one lint, in memigo-core only
+rule('the scanner and the lint rules exist only in memigo-core', '§4.2', scan(
   [...appCode, ...serverCode],
   (code) => grep(stripComments(code), /ignore (all )?previous|BULK_READ|INCLUDE_CONTENTS|const RULES\b|function scanSkill|function runLint/g),
 ));
 
 // --- "Copy for any chat" is a one-way copy: it reads, shows and hands text to the clipboard or a download, nothing else
 const CHAT_FILES = [
-  path.join(root, 'packages/loam-core/src/chat-context.ts'),
+  path.join(root, 'packages/memigo-core/src/chat-context.ts'),
   path.join(root, 'apps/web/src/app/components/ChatCopyDialog.tsx'),
 ];
 rule('copy for any chat never writes to the folder', 'chat', scan(
@@ -201,18 +201,18 @@ rule('copy for any chat checks the ticked text for keys and passwords before it 
 // --- §0: nothing added that the spec forbids
 const pkg = (p) => JSON.parse(read(path.join(root, p)));
 const forbidden = /openai|@anthropic-ai\/sdk|express|fastify|firebase|supabase|auth0|clerk|next-auth|axios|socket\.io|mixpanel|posthog|@sentry/;
-rule('no LLM SDK, backend framework, auth or tracking dependency', '§0', ['apps/web/package.json', 'apps/mcp-server/package.json', 'packages/loam-core/package.json']
+rule('no LLM SDK, backend framework, auth or tracking dependency', '§0', ['apps/web/package.json', 'apps/mcp-server/package.json', 'packages/memigo-core/package.json']
   .flatMap((p) => Object.keys({ ...pkg(p).dependencies, ...pkg(p).devDependencies }).filter((d) => forbidden.test(d)).map((d) => `${p}: ${d}`)));
 
 // --- §7: writes are fenced
-rule('writes outside the base are impossible: NodeStore checks real paths', '§7', /realpath/.test(read(path.join(root, 'apps/mcp-server/src/node-store.ts'))) && /normalizeRelPath/.test(read(path.join(root, 'packages/loam-core/src/store-base.ts'))) ? [] : ['path guard missing']);
+rule('writes outside the base are impossible: NodeStore checks real paths', '§7', /realpath/.test(read(path.join(root, 'apps/mcp-server/src/node-store.ts'))) && /normalizeRelPath/.test(read(path.join(root, 'packages/memigo-core/src/store-base.ts'))) ? [] : ['path guard missing']);
 
 // --- addresses live in site.config.json only
 const ADDRESS_FILES = [
   ...under('apps/web/src', ['.ts', '.tsx']).filter((f) => !/demo-data/.test(f)),
   ...under('apps/mcp-server/src', ['.ts']),
   ...under('apps/mcp-server/scripts', ['.mjs']),
-  ...under('packages/loam-core/src', ['.ts']).filter((f) => !f.endsWith('constants.ts')),
+  ...under('packages/memigo-core/src', ['.ts']).filter((f) => !f.endsWith('constants.ts')),
   ...['index.html', 'install.html', '404.html', 'app/index.html', '_headers.template'].map((f) => path.join(root, 'apps/web', f)),
   path.join(root, 'apps/mcp-server/manifest.json'),
 ];
@@ -220,7 +220,7 @@ rule('no domain, repository or package address typed outside site.config.json', 
   ADDRESS_FILES,
   (code) => grep(code, new RegExp(`github\\.com/${site.github.owner}|${site.host.replace(/\./g, '\\.')}|npmjs\\.com/package|plausible\\.io`, 'g')),
 ));
-rule('the address the core quotes in messages matches the site address', '§0', new RegExp(`'${site.appUrl.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}'`).test(read(path.join(root, 'packages/loam-core/src/constants.ts'))) ? [] : [`APP_URL in constants.ts is not ${site.appUrl}`]);
+rule('the address the core quotes in messages matches the site address', '§0', new RegExp(`'${site.appUrl.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}'`).test(read(path.join(root, 'packages/memigo-core/src/constants.ts'))) ? [] : [`APP_URL in constants.ts is not ${site.appUrl}`]);
 const versions = ['package.json', 'apps/mcp-server/package.json', 'apps/mcp-server/manifest.json'].map((f) => [f, JSON.parse(read(path.join(root, f))).version]);
 rule('the root, the server package and the extension manifest carry one version', '§0', new Set(versions.map(([, v]) => v)).size === 1 ? [] : versions.map(([f, v]) => `${f}: ${v}`));
 rule('README.md and llms-install.md are generated from their templates and up to date', '§0', (() => {
@@ -231,22 +231,25 @@ rule('README.md and llms-install.md are generated from their templates and up to
     return [String(error.stderr ?? error.message).trim()];
   }
 })());
-// The product was called Loam before version 0.2. The old name may only be left in the internal code names and where an old
-// folder or configuration is read.
+// The product was called Loam before version 0.2. The old name may only be left where an old folder or
+// configuration is read.
 {
-  const INTERNAL = /@loam\/|loam-core|LoamError|createLoamServer|__loamRequire|(?<![\w)\]!?])\.loam(?![a-z])/g;
-  const READS_OLD = new Set(['packages/loam-core/src/constants.ts', 'packages/loam-core/src/scanner.ts', 'packages/loam-core/test/migrate.test.ts', 'apps/mcp-server/src/cli.ts', 'apps/mcp-server/test/cli.test.ts', 'apps/web/src/app/screens/Start.tsx', 'docs/ARCHITECTURE.md', 'e2e/app.e2e.ts', 'scripts/check-rules.mjs', 'packages/loam-core/src/migrate.ts', 'package-lock.json']);
+  const OLD_FOLDER = /(?<![\w)\]!?])\.loam(?![a-z])/g;
+  const READS_OLD = new Set(['packages/memigo-core/src/constants.ts', 'packages/memigo-core/src/scanner.ts', 'packages/memigo-core/test/migrate.test.ts', 'apps/mcp-server/src/cli.ts', 'apps/mcp-server/test/cli.test.ts', 'apps/web/src/app/screens/Start.tsx', 'docs/ARCHITECTURE.md', 'e2e/app.e2e.ts', 'scripts/check-rules.mjs', 'packages/memigo-core/src/migrate.ts']);
   const text = walk(root).filter((f) => /\.(m?[jt]sx?|json|md|tmpl|html|css|yml|svg|webmanifest)$|LICENSE$/.test(f) && !READS_OLD.has(rel(f)) && !/^(test-results|playwright-report)\//.test(rel(f)));
-  rule('the old product name is not used in public texts', '§0', scan(text, (code) => grep(code.replace(INTERNAL, ''), /.{0,30}loam.{0,30}/gi)));
+  rule('the old product name is left only where an old folder is read', '§0', [
+    ...walk(root).map(rel).filter((f) => /loam/i.test(f)).map((f) => `${f}: the name of the file`),
+    ...scan(text, (code) => grep(code.replace(OLD_FOLDER, ''), /.{0,30}loam.{0,30}/gi)),
+  ]);
 }
 
-rule('the server package name is the one in site.config.json', '§0', JSON.parse(read(path.join(root, 'apps/mcp-server/scripts/npm-pack.mjs').replace('npm-pack.mjs', '../package.json'))).name === '@loam/mcp-server' && /site\.npmPackage/.test(read(path.join(root, 'apps/mcp-server/scripts/npm-pack.mjs'))) ? [] : ['npm-pack.mjs does not use site.npmPackage']);
+rule('the server package name is the one in site.config.json', '§0', JSON.parse(read(path.join(root, 'apps/mcp-server/scripts/npm-pack.mjs').replace('npm-pack.mjs', '../package.json'))).name === '@memigo/mcp-server' && /site\.npmPackage/.test(read(path.join(root, 'apps/mcp-server/scripts/npm-pack.mjs'))) ? [] : ['npm-pack.mjs does not use site.npmPackage']);
 
 // --- links into the repository: they point at this repository, and at files that exist
 const repoUrlPattern = new RegExp(`${site.githubUrl.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?:/(blob|tree)/${site.branch}/([^\\s"'<>)\\]]*))?`, 'g');
 rule('the repository address in constants.ts, package.json and the hand-written files is the one in site.config.json', 'links', (() => {
   const bad = [];
-  if (!new RegExp(`REPO_URL = '${site.githubUrl.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}'`).test(read(path.join(root, 'packages/loam-core/src/constants.ts')))) bad.push(`REPO_URL in constants.ts is not ${site.githubUrl}`);
+  if (!new RegExp(`REPO_URL = '${site.githubUrl.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}'`).test(read(path.join(root, 'packages/memigo-core/src/constants.ts')))) bad.push(`REPO_URL in constants.ts is not ${site.githubUrl}`);
   const rootPkg = JSON.parse(read(path.join(root, 'package.json')));
   if (rootPkg.repository?.url !== `git+${site.githubUrl}.git`) bad.push(`package.json repository is ${rootPkg.repository?.url}`);
   if (rootPkg.bugs?.url !== site.issuesUrl) bad.push(`package.json bugs is ${rootPkg.bugs?.url}`);

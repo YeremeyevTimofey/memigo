@@ -1,4 +1,4 @@
-import { CONTEXT_FILE, CONTEXT_LABEL, planUpsertContext, type ContextEntry, type ContextKind } from '@loam/core';
+import { CONTEXT_FILE, CONTEXT_LABEL, planUpsertContext, type ContextEntry, type ContextKind } from '@memigo/core';
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp } from '../context';

@@ -4,9 +4,9 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { countTokens } from '../../packages/loam-core/src/tokens';
+import { countTokens } from '../../packages/memigo-core/src/tokens';
 import { createContext } from '../../apps/mcp-server/src/context';
-import { createLoamServer } from '../../apps/mcp-server/src/server';
+import { createMemigoServer } from '../../apps/mcp-server/src/server';
 import { buildDemoBase } from '../lib/demo';
 
 /** The size promises of §7, measured with a real tokenizer on the sample base (5 processes, 3 skills). */
@@ -25,7 +25,7 @@ describe('MCP tool sizes on the sample base (acceptance 26)', () => {
       writeFileSync(path.join(dir, rel), content);
     }
     const ctx = createContext(dir);
-    const server = createLoamServer(ctx);
+    const server = createMemigoServer(ctx);
     const [a, b] = InMemoryTransport.createLinkedPair();
     client = new Client({ name: 'size-test', version: '0' });
     await Promise.all([server.connect(a), client.connect(b)]);

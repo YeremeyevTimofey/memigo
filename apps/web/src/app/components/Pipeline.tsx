@@ -1,4 +1,4 @@
-import { type PipelineStep, type ProcessInfo, type StepAuto } from '@loam/core';
+import { type PipelineStep, type ProcessInfo, type StepAuto } from '@memigo/core';
 import { Lightbulb } from 'lucide-react';
 import { cn } from '../lib/cn';
 import { CopyField } from './CopyField';

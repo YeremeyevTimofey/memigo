@@ -1,4 +1,4 @@
-import { LoamError } from './types';
+import { MemigoError } from './types';
 
 const CYRILLIC: Record<string, string> = {
   а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y',
@@ -33,19 +33,19 @@ export function slugify(text: string): string {
  * absolute paths, drive letters, "..", "~", NUL bytes. Returns "a/b/c.md" (no leading "./").
  */
 export function normalizeRelPath(input: string): string {
-  if (typeof input !== 'string' || input.length === 0) throw new LoamError('The path is empty.');
-  if (input.includes('\0')) throw new LoamError('The path contains an invalid character.');
+  if (typeof input !== 'string' || input.length === 0) throw new MemigoError('The path is empty.');
+  if (input.includes('\0')) throw new MemigoError('The path contains an invalid character.');
   const unified = input.replace(/\\/g, '/');
   if (unified.startsWith('/') || /^[a-zA-Z]:/.test(unified) || unified.startsWith('~')) {
-    throw new LoamError(`"${input}" is outside the knowledge base. Use a path relative to the base folder.`);
+    throw new MemigoError(`"${input}" is outside the knowledge base. Use a path relative to the base folder.`);
   }
   const parts: string[] = [];
   for (const part of unified.split('/')) {
     if (part === '' || part === '.') continue;
-    if (part === '..') throw new LoamError(`"${input}" tries to leave the knowledge base folder. Paths must stay inside it.`);
+    if (part === '..') throw new MemigoError(`"${input}" tries to leave the knowledge base folder. Paths must stay inside it.`);
     parts.push(part);
   }
-  if (parts.length === 0) throw new LoamError('The path is empty.');
+  if (parts.length === 0) throw new MemigoError('The path is empty.');
   return parts.join('/');
 }
 

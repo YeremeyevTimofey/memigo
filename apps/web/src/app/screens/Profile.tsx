@@ -1,4 +1,4 @@
-import { DEFAULT_INTERVIEW, FILE, FREQUENCY_LABEL, parseInterview, planUpdateInterviewScript, type ProcessInfo } from '@loam/core';
+import { DEFAULT_INTERVIEW, FILE, FREQUENCY_LABEL, parseInterview, planUpdateInterviewScript, type ProcessInfo } from '@memigo/core';
 import { Pencil, PlugZap, RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ConnectAgent } from '../components/ConnectAgent';

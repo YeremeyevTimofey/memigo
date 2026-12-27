@@ -1,7 +1,7 @@
 import { SKILL_OFFER_PERCENT, type STEP_AUTOS } from './constants';
 import { parseDoc, stringifyDoc } from './frontmatter';
 import { describeIssues, ProcessFrontmatter } from './schema';
-import { LoamError } from './types';
+import { MemigoError } from './types';
 
 export const SECTION_KEYS = ['what', 'steps', 'good', 'constraints', 'takes'] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
@@ -49,7 +49,7 @@ export function parseProcess(text: string, path = 'process.md'): ProcessDoc {
   const { data, body } = parseDoc(text);
   const result = ProcessFrontmatter.safeParse(data);
   if (!result.success) {
-    throw new LoamError(`${path} cannot be read: ${describeIssues(result.error)}.`);
+    throw new MemigoError(`${path} cannot be read: ${describeIssues(result.error)}.`);
   }
   const known = new Set(Object.keys(ProcessFrontmatter.shape));
   const extra = Object.fromEntries(Object.entries(data).filter(([k]) => !known.has(k)));

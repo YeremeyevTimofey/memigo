@@ -1,7 +1,7 @@
 import { rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { FILE, parseDoc } from '@loam/core';
+import { FILE, parseDoc } from '@memigo/core';
 import type { NodeStore } from '../node-store';
 import { excerpt } from './excerpt';
 

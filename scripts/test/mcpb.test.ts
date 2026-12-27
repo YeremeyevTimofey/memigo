@@ -80,7 +80,7 @@ describe.skipIf(!existsSync(mcpb))('packed memigo.mcpb (acceptance 7)', () => {
   // rightly falls back to its basic search. The macOS check (.github/workflows/macos.yml) runs this.
   it.skipIf(process.platform === 'linux')('works on a real base, with the native SQLite index loaded from prebuilds', async () => {
     // Initialise the folder the way the app does, using the same core.
-    const { applyPlan, planScaffold } = await import('@loam/core');
+    const { applyPlan, planScaffold } = await import('@memigo/core');
     const { NodeStore } = await import('../../apps/mcp-server/src/node-store');
     const store = new NodeStore(folder);
     await store.init();

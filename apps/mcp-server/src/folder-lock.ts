@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { DIR } from '@loam/core';
+import { DIR } from '@memigo/core';
 
 const RETRY_MS = 10;
 /** A write takes milliseconds. A lock this old was left by an agent that was stopped in the middle of one. */

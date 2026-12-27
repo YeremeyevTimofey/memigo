@@ -4,15 +4,15 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { applyPlan, planScaffold, APP_URL, DEFAULT_INTERVIEW, SOURCE_RULE_AGENT, countWords } from '@loam/core';
+import { applyPlan, planScaffold, APP_URL, DEFAULT_INTERVIEW, SOURCE_RULE_AGENT, countWords } from '@memigo/core';
 import { createContext } from '../src/context';
 import { NodeStore } from '../src/node-store';
-import { createLoamServer } from '../src/server';
-import { NO_PROMISES } from '@loam/core';
+import { createMemigoServer } from '../src/server';
+import { NO_PROMISES } from '@memigo/core';
 
 const TODAY = new Date().toISOString().slice(0, 10);
 const ROOT = path.resolve(__dirname, '../../..');
-const fixture = (name: string) => readFileSync(path.join(ROOT, 'packages/loam-core/test/fixtures/malicious', name), 'utf8');
+const fixture = (name: string) => readFileSync(path.join(ROOT, 'packages/memigo-core/test/fixtures/malicious', name), 'utf8');
 
 interface Session {
   client: Client;
@@ -29,7 +29,7 @@ async function open(options: { scaffold?: boolean; forceBasicSearch?: boolean } 
     await applyPlan(store, await planScaffold(store, TODAY));
   }
   const ctx = createContext(dir, { forceBasicSearch: options.forceBasicSearch });
-  const server = createLoamServer(ctx);
+  const server = createMemigoServer(ctx);
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'test', version: '0' });
   await Promise.all([server.connect(a), client.connect(b)]);

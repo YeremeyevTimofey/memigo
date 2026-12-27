@@ -3,12 +3,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { applyPlan, planScaffold } from '@loam/core';
+import { applyPlan, planScaffold } from '@memigo/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkReport } from '../src/check';
 import { createContext } from '../src/context';
 import { NodeStore } from '../src/node-store';
-import { createLoamServer } from '../src/server';
+import { createMemigoServer } from '../src/server';
 
 // Damaged files, very large files and two agents at once: the server has to stay useful and must not lose anything.
 
@@ -32,7 +32,7 @@ async function folder(scaffold = true): Promise<string> {
 /** One agent with a server of its own, as every agent has. Call it twice for two agents on the same folder. */
 async function agent(dir: string) {
   const ctx = createContext(dir);
-  const server = createLoamServer(ctx);
+  const server = createMemigoServer(ctx);
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'test', version: '0' });
   await Promise.all([server.connect(a), client.connect(b)]);

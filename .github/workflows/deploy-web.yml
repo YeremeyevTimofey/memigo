@@ -5,7 +5,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths: ['apps/web/**', 'packages/loam-core/**', 'site.config.json', 'package.json', 'package-lock.json']
+    paths: ['apps/web/**', 'packages/memigo-core/**', 'site.config.json', 'package.json', 'package-lock.json']
   workflow_dispatch:
 
 concurrency:

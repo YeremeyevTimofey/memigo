@@ -1,6 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { FILE } from '@loam/core';
-import { runLint, type LintReport } from '@loam/core/lint';
+import { FILE } from '@memigo/core';
+import { runLint, type LintReport } from '@memigo/core/lint';
 import type { Ctx } from '../context';
 import { defineTool } from './define';
 import { requireBase } from './read';

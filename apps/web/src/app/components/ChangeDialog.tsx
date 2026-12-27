@@ -1,4 +1,4 @@
-import { changeKind, effectiveChanges, lineDiff, type Plan } from '@loam/core';
+import { changeKind, effectiveChanges, lineDiff, type Plan } from '@memigo/core';
 import { useState } from 'react';
 import { Button } from './ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';

@@ -7,10 +7,10 @@
   "homepage": "https://memigo.org",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/YeremeyevTimofey/Memigo.git"
+    "url": "git+https://github.com/YeremeyevTimofey/memigo.git"
   },
   "bugs": {
-    "url": "https://github.com/YeremeyevTimofey/Memigo/issues"
+    "url": "https://github.com/YeremeyevTimofey/memigo/issues"
   },
   "type": "module",
   "engines": {
@@ -21,11 +21,11 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @loam/web",
-    "build": "npm run build -w @loam/web",
-    "build:mcp": "npm run build -w @loam/mcp-server",
-    "pack:mcpb": "npm run pack -w @loam/mcp-server",
-    "preview": "npm run preview -w @loam/web",
+    "dev": "npm run dev -w @memigo/web",
+    "build": "npm run build -w @memigo/web",
+    "build:mcp": "npm run build -w @memigo/mcp-server",
+    "pack:mcpb": "npm run pack -w @memigo/mcp-server",
+    "preview": "npm run preview -w @memigo/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "check:rules": "node scripts/check-rules.mjs",
@@ -35,7 +35,7 @@
     "test:e2e": "npm run build && vitest run -c vitest.e2e.config.ts",
     "verify:quick": "npm run typecheck && npm run test && npm run build && npm run build:mcp && npm run pack:mcpb && npm run check:rules && vitest run -c vitest.e2e.config.ts --tags-filter=critical",
     "screenshots": "tsx scripts/build-screenshots.ts",
-    "pack:npm": "npm run pack:npm -w @loam/mcp-server",
+    "pack:npm": "npm run pack:npm -w @memigo/mcp-server",
     "readme": "node scripts/readme.mjs"
   },
   "devDependencies": {

@@ -5,14 +5,14 @@ import {
   FILE,
   FREQUENCY_LABEL,
   InterviewInput,
-  LoamError,
+  MemigoError,
   loadKb,
   loadState,
   parseInterview,
   planSaveInterview,
   renderInterview,
   skillsIntroForAgent,
-} from '@loam/core';
+} from '@memigo/core';
 import { z } from 'zod';
 import type { Ctx } from '../context';
 import { commit, defineTool } from '../tools/define';
@@ -36,11 +36,11 @@ export function registerInterviewTools(server: McpServer, ctx: Ctx): void {
       } catch {
         const version = Number((/"version"\s*:\s*(\d+)/.exec(raw) ?? [])[1]);
         if (version > DEFAULT_INTERVIEW.version) {
-          throw new LoamError(
+          throw new MemigoError(
             `This folder's interview script (version ${version}) was written by a newer Memigo than this extension, which reads up to version ${DEFAULT_INTERVIEW.version}. Ask the user to update the Memigo extension in their agent (the newest one is on the Memigo download page).`,
           );
         }
-        throw new LoamError('The interview script (.memigo/interview.json) is missing or damaged. Ask the user to open the Memigo app and press "Update interview script".');
+        throw new MemigoError('The interview script (.memigo/interview.json) is missing or damaged. Ask the user to open the Memigo app and press "Update interview script".');
       }
       const snap = await loadKb(ready.store, ready.today());
       const state = await loadState(ready.store);

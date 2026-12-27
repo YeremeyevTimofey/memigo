@@ -1,4 +1,4 @@
-import { MemoryStore } from '@loam/core';
+import { MemoryStore } from '@memigo/core';
 
 export { DEMO_TODAY } from './today';
 

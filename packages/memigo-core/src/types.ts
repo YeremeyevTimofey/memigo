@@ -57,9 +57,9 @@ export class NotFoundError extends Error {
 }
 
 /** Raised for problems the user (or agent) can fix; the message is written for them. */
-export class LoamError extends Error {
+export class MemigoError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'LoamError';
+    this.name = 'MemigoError';
   }
 }

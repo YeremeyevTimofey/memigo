@@ -1,4 +1,4 @@
-import { planUpdateProfile, type ProfileInfo } from '@loam/core';
+import { planUpdateProfile, type ProfileInfo } from '@memigo/core';
 import { useEffect, useState } from 'react';
 import { useApp } from '../context';
 import { Button } from './ui/button';

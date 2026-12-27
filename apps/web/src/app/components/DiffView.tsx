@@ -1,4 +1,4 @@
-import type { DiffLine } from '@loam/core';
+import type { DiffLine } from '@memigo/core';
 import { cn } from '../lib/cn';
 
 const MAX_LINES = 400;

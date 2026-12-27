@@ -45,7 +45,7 @@ git push -u origin main
 | `.gitignore`, `.gitattributes`, `.editorconfig` | Repository hygiene |
 | `apps/web/` | Landing page, install guide, 404, the app (`src/app`), generators (`src/landing`), the sample knowledge base (`src/demo-data`), starter skills, design tokens, Vite config, `public/` (logo, favicon, OG image, font, screenshots) |
 | `apps/mcp-server/` | The MCP server source, the Claude Desktop manifest, the packing scripts |
-| `packages/loam-core/` | Shared rules: schema, scanner, lint, skill generation, with its tests and malicious/benign fixtures |
+| `packages/memigo-core/` | Shared rules: schema, scanner, lint, skill generation, with its tests and malicious/benign fixtures |
 | `e2e/`, `scripts/` | Browser tests; build tooling, demo-data and README generators, the rules audit |
 | `docs/` | Architecture, development, this guide, acceptance criteria, the README template |
 

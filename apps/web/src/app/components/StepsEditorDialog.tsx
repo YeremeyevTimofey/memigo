@@ -1,4 +1,4 @@
-import { planUpdateSection, renderSteps, STEP_AUTOS, type PipelineStep, type ProcessInfo } from '@loam/core';
+import { planUpdateSection, renderSteps, STEP_AUTOS, type PipelineStep, type ProcessInfo } from '@memigo/core';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp } from '../context';

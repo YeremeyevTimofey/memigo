@@ -1,4 +1,4 @@
-import type { KbStore } from '@loam/core';
+import type { KbStore } from '@memigo/core';
 import { useState } from 'react';
 import { Header } from './components/Header';
 import { SiteFooter } from './components/SiteFooter';

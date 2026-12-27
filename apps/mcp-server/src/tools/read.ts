@@ -9,7 +9,7 @@ import {
   needsMigration,
   contextDigest,
   FREQUENCY_LABEL,
-  LoamError,
+  MemigoError,
   loadContext,
   loadKb,
   isKnowledgeBase,
@@ -22,7 +22,7 @@ import {
   wrapImported,
   type KbSnapshot,
   type ProcessInfo,
-} from '@loam/core';
+} from '@memigo/core';
 import { z } from 'zod';
 import type { Ctx, Ready } from '../context';
 import { defineTool } from './define';
@@ -34,8 +34,8 @@ const olderBase = (folder: string) =>
   `This folder (${folder}) is a Memigo knowledge base made by an older version. It has to be updated once before you can use it: Memigo's own files are copied from ${LEGACY.dir} to ${DIR.service}, the instructions for agents (AGENTS.md) are brought up to date, and nothing the user wrote is lost. Ask the user whether to update it now. If they agree, call memigo_init with confirm: true.`;
 
 export async function requireBase(ready: Ready): Promise<void> {
-  if (await needsMigration(ready.store)) throw new LoamError(olderBase(ready.store.root));
-  if (!(await isKnowledgeBase(ready.store))) throw new LoamError(notABase(ready.store.root));
+  if (await needsMigration(ready.store)) throw new MemigoError(olderBase(ready.store.root));
+  if (!(await isKnowledgeBase(ready.store))) throw new MemigoError(notABase(ready.store.root));
 }
 
 const hoursText = (h: number | null) => (h === null ? 'hours/year unknown' : `~${h} h/year`);
@@ -148,9 +148,9 @@ export function registerReadTools(server: McpServer, ctx: Ctx): void {
       const proc = snap.processes.find((p) => p.slug === slug);
       if (!proc) {
         const bad = snap.invalidProcesses.find((p) => p.path === `processes/${slug}/process.md`);
-        if (bad) throw new LoamError(`${cannotBeRead(bad.path, bad.error)} The process is there: tell the user that the header at the top of this file has to be put right.`);
+        if (bad) throw new MemigoError(`${cannotBeRead(bad.path, bad.error)} The process is there: tell the user that the header at the top of this file has to be put right.`);
         const known = snap.processes.map((p) => p.slug);
-        throw new LoamError(`There is no process "${slug}". ${known.length ? `Known processes: ${known.join(', ')}.` : 'There are no processes yet.'}`);
+        throw new MemigoError(`There is no process "${slug}". ${known.length ? `Known processes: ${known.join(', ')}.` : 'There are no processes yet.'}`);
       }
       const newest = proc.examples.find((e) => e.kind === 'good');
       const corrections = await ready.store.readFile(`processes/${slug}/corrections.md`).catch(() => '');
@@ -212,10 +212,10 @@ export function registerReadTools(server: McpServer, ctx: Ctx): void {
     handler: async ({ path: rel }, ready) => {
       await requireBase(ready);
       const clean = normalizeRelPath(rel);
-      if (!/\.(md|txt|json|csv)$/i.test(clean)) throw new LoamError('Only markdown, text, csv and json files can be read.');
-      if (clean.startsWith(`${DIR.history}/`) || clean.startsWith(`${LEGACY.history}/`)) throw new LoamError('The history folder is not meant to be read directly.');
+      if (!/\.(md|txt|json|csv)$/i.test(clean)) throw new MemigoError('Only markdown, text, csv and json files can be read.');
+      if (clean.startsWith(`${DIR.history}/`) || clean.startsWith(`${LEGACY.history}/`)) throw new MemigoError('The history folder is not meant to be read directly.');
       const text = await ready.store.readFile(clean).catch(() => {
-        throw new LoamError(`There is no file "${clean}". Use memigo_search or memigo_overview to find the right path.`);
+        throw new MemigoError(`There is no file "${clean}". Use memigo_search or memigo_overview to find the right path.`);
       });
       // An imported skill must never reach the agent as plain instructions, whichever tool it used.
       if (/^skills\/[^/]+\/SKILL\.md$/.test(clean)) {

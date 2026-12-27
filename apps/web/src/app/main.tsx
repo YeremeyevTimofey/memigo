@@ -1,5 +1,5 @@
 import './jitless'; // must stay first: it configures zod before any schema is created
-import type { KbStore } from '@loam/core';
+import type { KbStore } from '@memigo/core';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../styles/app.css';

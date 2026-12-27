@@ -19,7 +19,7 @@ afterAll(async () => {
   await site?.close();
 });
 
-const fixture = (name: string) => readFileSync(path.join(REPO, 'packages/loam-core/test/fixtures/malicious', name), 'utf8');
+const fixture = (name: string) => readFileSync(path.join(REPO, 'packages/memigo-core/test/fixtures/malicious', name), 'utf8');
 
 async function skillsScreen(options: { agentBase?: boolean } = {}): Promise<{ page: Page; close: () => Promise<void> }> {
   const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, acceptDownloads: true });

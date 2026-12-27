@@ -1,4 +1,4 @@
-import { applyPlan, DIR, isKnowledgeBase, LEGACY, migrateBase, needsMigration, planScaffold, todayIso, type KbStore } from '@loam/core';
+import { applyPlan, DIR, isKnowledgeBase, LEGACY, migrateBase, needsMigration, planScaffold, todayIso, type KbStore } from '@memigo/core';
 import { FolderOpen } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Wordmark } from '../components/Logo';

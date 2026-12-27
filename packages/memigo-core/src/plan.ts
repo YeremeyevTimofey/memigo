@@ -1,6 +1,6 @@
 import { appendAudit } from './audit';
 import type { AuditEntry } from './schema';
-import { LoamError, NotFoundError, type Change, type KbStore } from './types';
+import { MemigoError, NotFoundError, type Change, type KbStore } from './types';
 
 /**
  * Every edit is first a Plan: the files that would change plus the audit entries to write.
@@ -43,7 +43,7 @@ export async function applyPlan(store: KbStore, plan: Plan): Promise<void> {
   for (const change of plan.changes) {
     const current = await readOrNull(store, change.path);
     if (current !== change.before) {
-      throw new LoamError(`${change.path} changed since the preview. Refresh and try again.`);
+      throw new MemigoError(`${change.path} changed since the preview. Refresh and try again.`);
     }
   }
   for (const change of plan.changes) {

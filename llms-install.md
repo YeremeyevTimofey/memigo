@@ -1,6 +1,6 @@
 # Set up Memigo (instructions for an AI agent)
 
-This file is for you, an AI agent. A person asked you to set up Memigo for them. They are probably not technical: do the work yourself, one step at a time, ask before you change anything on their computer, and talk to them in their own language, in plain words, without jargon. If you are a person, read the [README](https://github.com/YeremeyevTimofey/Memigo#readme) instead.
+This file is for you, an AI agent. A person asked you to set up Memigo for them. They are probably not technical: do the work yourself, one step at a time, ask before you change anything on their computer, and talk to them in their own language, in plain words, without jargon. If you are a person, read the [README](https://github.com/YeremeyevTimofey/memigo#readme) instead.
 
 ## What Memigo is
 
@@ -74,4 +74,4 @@ If the folder is still new, you will be asked to set it up first: ask the person
 
 - The tools all start with `memigo_`. Use them to read; write only when the person asks, and show what changed.
 - Memigo needs no account, key or password. Never ask the person for one, and never point it at any other folder.
-- If something does not work, tell the person plainly what failed. Source, documentation and issues: https://github.com/YeremeyevTimofey/Memigo
+- If something does not work, tell the person plainly what failed. Source, documentation and issues: https://github.com/YeremeyevTimofey/memigo

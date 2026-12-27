@@ -1,4 +1,4 @@
-import { exportSkillFiles, planDeleteSkill, planImportSkill, type ImportResult, type Skill } from '@loam/core';
+import { exportSkillFiles, planDeleteSkill, planImportSkill, type ImportResult, type Skill } from '@memigo/core';
 import { ClipboardCopy, ClipboardPaste, Download, Eye, FileUp, ShieldQuestion, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { ChatCopyDialog, type ChatTarget } from '../components/ChatCopyDialog';

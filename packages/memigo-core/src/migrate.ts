@@ -5,7 +5,7 @@ import { agentSkillFile } from './paths';
 import { applyPlan, newPlan, readOrNull, stage } from './plan';
 import { agentSkillDirs, loadSkills } from './skills';
 import { planSyncAgentSkills } from './ops-skills';
-import { LoamError, type KbStore } from './types';
+import { MemigoError, type KbStore } from './types';
 import { walk } from './walk';
 
 /** A base made by an older version: it has the old service folder and not (yet, or not completely) the new one. */
@@ -99,5 +99,5 @@ async function copy(store: KbStore, from: string): Promise<void> {
   const text = await store.readFile(from);
   const to = newPath(from);
   await store.writeFile(to, text);
-  if ((await store.readFile(to)) !== text) throw new LoamError(`${from} could not be copied to ${to}. Nothing was removed from ${LEGACY.dir}. Try again.`);
+  if ((await store.readFile(to)) !== text) throw new MemigoError(`${from} could not be copied to ${to}. Nothing was removed from ${LEGACY.dir}. Try again.`);
 }

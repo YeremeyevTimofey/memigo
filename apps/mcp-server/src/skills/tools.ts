@@ -3,7 +3,7 @@ import {
   NO_PROMISES,
   buildReviewPrompt,
   describeRisks,
-  LoamError,
+  MemigoError,
   loadKb,
   loadSkills,
   planCreateSkill,
@@ -12,7 +12,7 @@ import {
   renderFindSkill,
   skillStatus,
   wrapImported,
-} from '@loam/core';
+} from '@memigo/core';
 import { z } from 'zod';
 import type { Ctx, Ready } from '../context';
 import { requireBase } from '../tools/read';
@@ -23,7 +23,7 @@ async function findSkill(ready: Ready, name: string) {
   const skill = skills.find((s) => s.name === name);
   if (!skill) {
     const names = skills.map((s) => s.name);
-    throw new LoamError(`There is no skill "${name}". ${names.length ? `Available: ${names.join(', ')}.` : 'There are no skills yet.'}`);
+    throw new MemigoError(`There is no skill "${name}". ${names.length ? `Available: ${names.join(', ')}.` : 'There are no skills yet.'}`);
   }
   return skill;
 }

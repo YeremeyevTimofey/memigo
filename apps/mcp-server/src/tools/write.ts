@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { AddProcessInput, ContextUpsertInput, FREQUENCY_LABEL, DIR, isKnowledgeBase, LEGACY, migrateBase, needsMigration, planAddExample, planAddProcess, planLogRun, planRecordCorrection, planScaffold, planUpsertContext, planUpsertNote } from '@loam/core';
+import { AddProcessInput, ContextUpsertInput, FREQUENCY_LABEL, DIR, isKnowledgeBase, LEGACY, migrateBase, needsMigration, planAddExample, planAddProcess, planLogRun, planRecordCorrection, planScaffold, planUpsertContext, planUpsertNote } from '@memigo/core';
 import { z } from 'zod';
 import type { Ctx } from '../context';
 import { commit, defineTool, renderDiff } from './define';

@@ -220,7 +220,7 @@ describe('accessibility (acceptance 41)', () => {
   it('dialogs are accessible too (diff, history, import preview with a high-risk finding)', async () => {
     const page = await open(demo('&screen=skills'));
     await page.getByRole('button', { name: 'Paste text' }).click();
-    await page.getByLabel('Skill text').fill(readFileSync(path.join(REPO, 'packages/loam-core/test/fixtures/malicious/injection.md'), 'utf8'));
+    await page.getByLabel('Skill text').fill(readFileSync(path.join(REPO, 'packages/memigo-core/test/fixtures/malicious/injection.md'), 'utf8'));
     await page.getByRole('button', { name: 'Check it' }).click();
     await page.getByText('High risk: look before you add it').waitFor();
     // let the 150 ms appear animation finish: axe measures colours, and mid-fade they are blended

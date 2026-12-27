@@ -9,7 +9,7 @@ import {
   type ProcessInfo,
   type SectionKey,
   getSection,
-} from '@loam/core';
+} from '@memigo/core';
 import { ArrowLeft, ClipboardCopy, Eye, FilePlus, Lightbulb, ListOrdered, Pencil, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ChatCopyDialog } from '../components/ChatCopyDialog';

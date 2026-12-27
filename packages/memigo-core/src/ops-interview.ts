@@ -11,7 +11,7 @@ import { annualHours } from './scoring';
 import type { ProcessFrontmatter } from './schema';
 import { exampleInfo, generateProcessSkill, sortExamples } from './skillgen';
 import { ENTITIES_TEMPLATE, entitiesMd, GLOSSARY_TEMPLATE, glossaryMd } from './templates';
-import { LoamError, type KbStore } from './types';
+import { MemigoError, type KbStore } from './types';
 import { walk } from './walk';
 
 /** A step: plain text, or an object when the agent can say how much of it an agent can do. */

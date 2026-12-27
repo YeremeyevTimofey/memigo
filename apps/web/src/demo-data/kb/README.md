@@ -23,4 +23,4 @@ After that, ask your agent for your recurring work in plain words, for example `
 
 You never need to edit these files by hand. The Memigo app shows every change before it is saved and keeps the old version in `.memigo/history`.
 
-Questions or problems? The source, the documentation and the place to report an issue are at https://github.com/YeremeyevTimofey/Memigo.
+Questions or problems? The source, the documentation and the place to report an issue are at https://github.com/YeremeyevTimofey/memigo.

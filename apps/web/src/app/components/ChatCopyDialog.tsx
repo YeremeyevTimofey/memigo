@@ -6,7 +6,7 @@ import {
   defaultSelection,
   renderChatText,
   type ChatBundle,
-} from '@loam/core';
+} from '@memigo/core';
 import { Check, Copy, Download, Info, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context';
@@ -48,7 +48,7 @@ export function ChatCopyDialog({ target, onClose }: { target: ChatTarget | null;
       try {
         const next = target.kind === 'process' ? await buildProcessChatBundle(store, target.slug, today) : await buildSkillChatBundle(store, target.name, today);
         // The tokenizer is a separate chunk: only loaded when someone opens this dialog.
-        const { countTokens } = await import('@loam/core/tokens');
+        const { countTokens } = await import('@memigo/core/tokens');
         if (cancelled) return;
         setCount({ fn: countTokens });
         setSelected(new Set(defaultSelection(next)));

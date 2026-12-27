@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildProcess, buildProcessChatBundle, buildSkillChatBundle, chatNotices, CHAT_TOKENS_WARN, defaultSelection, lineDiff, loadKb, MemoryStore, parseProcess, planUpdateProfile, planUpdateSection, renderChatText, scanSkill, parseDoc } from '../../packages/loam-core/src';
-import { countTokens } from '../../packages/loam-core/src/tokens';
+import { buildProcess, buildProcessChatBundle, buildSkillChatBundle, chatNotices, CHAT_TOKENS_WARN, defaultSelection, lineDiff, loadKb, MemoryStore, parseProcess, planUpdateProfile, planUpdateSection, renderChatText, scanSkill, parseDoc } from '../../packages/memigo-core/src';
+import { countTokens } from '../../packages/memigo-core/src/tokens';
 import { buildDemoBase, buildDemoSummary, DEMO_TODAY, isAuthored, KB_DIR, SUMMARY_FILE, walkDir } from '../lib/demo';
 
 describe('demo base (§13.3)', async () => {

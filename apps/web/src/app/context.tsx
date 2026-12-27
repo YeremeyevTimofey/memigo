@@ -1,6 +1,6 @@
 import {
   applyPlan,
-  LoamError,
+  MemigoError,
   loadKb,
   planSyncAgentSkills,
   todayIso,
@@ -8,7 +8,7 @@ import {
   type KbSnapshot,
   type KbStore,
   type Plan,
-} from '@loam/core';
+} from '@memigo/core';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEMO_TODAY } from '../demo-data/today';
 import { ChangeDialog, type ProposeOptions } from './components/ChangeDialog';
@@ -130,7 +130,7 @@ export function AppProvider({
           try {
             await commitPlan(store, pending.plan);
           } catch (error) {
-            throw error instanceof LoamError ? error : new Error(error instanceof Error ? error.message : 'The change could not be saved.');
+            throw error instanceof MemigoError ? error : new Error(error instanceof Error ? error.message : 'The change could not be saved.');
           }
           await refresh();
           finish(true);

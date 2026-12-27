@@ -1,5 +1,5 @@
 {
-  "name": "@loam/mcp-server",
+  "name": "@memigo/mcp-server",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "pack:npm": "node scripts/npm-pack.mjs"
   },
   "dependencies": {
-    "@loam/core": "*",
+    "@memigo/core": "*",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "better-sqlite3": "^13.2.0",
     "zod": "^4.6.7"

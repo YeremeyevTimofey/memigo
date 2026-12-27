@@ -7,13 +7,13 @@
 **Work context for AI agents.**<br>
 Answer four short questions about your work. Get a knowledge base on your own computer that your AI agents can actually use, through MCP. Tested with Claude Desktop, Claude Code and Codex.
 
-[**Download for Claude Desktop**](https://github.com/YeremeyevTimofey/Memigo/releases/latest/download/memigo.mcpb) &nbsp;·&nbsp; [Try the live demo](https://memigo.org/app?demo=1) &nbsp;·&nbsp; [Set up another agent](https://memigo.org/install) &nbsp;·&nbsp; [Report a problem](https://github.com/YeremeyevTimofey/Memigo/issues)
+[**Download for Claude Desktop**](https://github.com/YeremeyevTimofey/memigo/releases/latest/download/memigo.mcpb) &nbsp;·&nbsp; [Try the live demo](https://memigo.org/app?demo=1) &nbsp;·&nbsp; [Set up another agent](https://memigo.org/install) &nbsp;·&nbsp; [Report a problem](https://github.com/YeremeyevTimofey/memigo/issues)
 
-[![CI](https://github.com/YeremeyevTimofey/Memigo/actions/workflows/ci.yml/badge.svg)](https://github.com/YeremeyevTimofey/Memigo/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/YeremeyevTimofey/Memigo)](https://github.com/YeremeyevTimofey/Memigo/releases/latest)
+[![CI](https://github.com/YeremeyevTimofey/memigo/actions/workflows/ci.yml/badge.svg)](https://github.com/YeremeyevTimofey/memigo/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/YeremeyevTimofey/memigo)](https://github.com/YeremeyevTimofey/memigo/releases/latest)
 [![npm](https://img.shields.io/npm/v/memigo-mcp)](https://www.npmjs.com/package/memigo-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/YeremeyevTimofey/Memigo?style=flat)](https://github.com/YeremeyevTimofey/Memigo/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/YeremeyevTimofey/memigo?style=flat)](https://github.com/YeremeyevTimofey/memigo/stargazers)
 [![Node 22+](https://img.shields.io/badge/node-%E2%89%A522-339933)](https://nodejs.org)
 [![MCP server](https://img.shields.io/badge/MCP-server-blue)](https://modelcontextprotocol.io)
 
@@ -41,10 +41,10 @@ No server, no account, nothing leaves your computer.
 
 | Your agent | What to do |
 |---|---|
-| **Claude Desktop** | [**Download memigo.mcpb**](https://github.com/YeremeyevTimofey/Memigo/releases/latest/download/memigo.mcpb) and double-click it. Choose an empty folder when Claude asks. The file downloads straight from this repository's releases, and nothing else needs installing |
+| **Claude Desktop** | [**Download memigo.mcpb**](https://github.com/YeremeyevTimofey/memigo/releases/latest/download/memigo.mcpb) and double-click it. Choose an empty folder when Claude asks. The file downloads straight from this repository's releases, and nothing else needs installing |
 | **Claude Code and Codex** | Send your agent this message: `Set up Memigo for me. Follow the instructions at https://memigo.org/llms-install.md and ask me before you change anything.` It finds your folder, adds Memigo to its settings and checks that it works, asking you first |
 | **ChatGPT, Gemini (website and app), claude.ai** | **Copy for any chat** in the app: a process or skill as text to paste. Read-only: these chats cannot run a local server |
-| **Another agent that runs MCP servers** | The same message may work, but we have not tried it. [Tell us](https://github.com/YeremeyevTimofey/Memigo/issues) how it went |
+| **Another agent that runs MCP servers** | The same message may work, but we have not tried it. [Tell us](https://github.com/YeremeyevTimofey/memigo/issues) how it went |
 
 **2. Tell your agent:** `Run my Memigo onboarding interview`. Four short questions, about four minutes. If your folder is new, your agent asks first and sets it up itself. Then ask for your work in plain words, for example `Do my weekly client report`.
 
@@ -69,11 +69,11 @@ The app's **Connect your agent** screen writes the exact command or config for y
 <details>
 <summary>Verify the download</summary>
 
-Every [release](https://github.com/YeremeyevTimofey/Memigo/releases) publishes `memigo.mcpb.sha256` next to the file and a GitHub build attestation:
+Every [release](https://github.com/YeremeyevTimofey/memigo/releases) publishes `memigo.mcpb.sha256` next to the file and a GitHub build attestation:
 
 ```bash
 shasum -a 256 memigo.mcpb          # compare with memigo.mcpb.sha256
-gh attestation verify memigo.mcpb --repo YeremeyevTimofey/Memigo
+gh attestation verify memigo.mcpb --repo YeremeyevTimofey/memigo
 ```
 
 </details>
@@ -93,12 +93,12 @@ The demo is a fictional account manager, Sarah, at a 20-person marketing agency.
 |---|---|
 | Your data never leaves your machine | The app page ships a Content-Security-Policy with `connect-src 'none'`; tests record every request; a static audit ([`scripts/check-rules.mjs`](scripts/check-rules.mjs)) finds no network calls in the app, the server or the core |
 | No account, no server | The site is static files; there is no backend dependency |
-| Other people's skills are checked | One scanner ([`scanner.ts`](packages/loam-core/src/scanner.ts)), shared by the app and the server, tested against [malicious skills](packages/loam-core/test/fixtures/malicious) for every high-risk category, look-alike letters, hidden characters and more |
+| Other people's skills are checked | One scanner ([`scanner.ts`](packages/memigo-core/src/scanner.ts)), shared by the app and the server, tested against [malicious skills](packages/memigo-core/test/fixtures/malicious) for every high-risk category, look-alike letters, hidden characters and more |
 | A review never grants anything | The agent's verdict is information only; it is not used in any access decision |
-| "Copy for any chat" is one-way | It shows the exact text first, flags anything that looks like a key or a password, wraps imported skills as data, and a static rule forbids any write in that code ([`chat-context.ts`](packages/loam-core/src/chat-context.ts)) |
+| "Copy for any chat" is one-way | It shows the exact text first, flags anything that looks like a key or a password, wraps imported skills as data, and a static rule forbids any write in that code ([`chat-context.ts`](packages/memigo-core/src/chat-context.ts)) |
 | The extension only touches your folder | Paths are normalised and checked again through symlinks ([`node-store.ts`](apps/mcp-server/src/node-store.ts)); tests try `../`, absolute paths and links |
 
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#privacy-each-claim-and-how-it-is-checked). Found a hole in the scanner? Please read [SECURITY.md](SECURITY.md) and [report it privately](https://github.com/YeremeyevTimofey/Memigo/security/advisories/new).
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#privacy-each-claim-and-how-it-is-checked). Found a hole in the scanner? Please read [SECURITY.md](SECURITY.md) and [report it privately](https://github.com/YeremeyevTimofey/memigo/security/advisories/new).
 
 ## Repository
 
@@ -106,7 +106,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#privacy-each-claim-and-how-
 |---|---|
 | [`apps/web/`](apps/web) | landing page, install guide, the app (React), [sample knowledge base](apps/web/src/demo-data/kb) |
 | [`apps/mcp-server/`](apps/mcp-server) | the MCP server, packed as `memigo.mcpb` (Claude Desktop) and as the npm package [`memigo-mcp`](https://www.npmjs.com/package/memigo-mcp) |
-| [`packages/loam-core/`](packages/loam-core) | schema, scanner, processes and skills, context: shared by the app and the server |
+| [`packages/memigo-core/`](packages/memigo-core) | schema, scanner, processes and skills, context: shared by the app and the server |
 | [`e2e/`](e2e) · [`scripts/`](scripts) | browser tests (Chromium, Firefox, WebKit) and build tooling |
 | [`docs/`](docs) | architecture, development, publishing, acceptance criteria |
 | [`site.config.json`](site.config.json) | every address (domain, repository, package name) in one place |
@@ -123,8 +123,8 @@ More: [development guide](docs/DEVELOPMENT.md) · [architecture](docs/ARCHITECTU
 
 ## Help
 
-- **Something not working, or an idea?** [Open an issue](https://github.com/YeremeyevTimofey/Memigo/issues) and say which agent and which computer you use.
-- **A security problem?** [Report it privately](https://github.com/YeremeyevTimofey/Memigo/security/advisories/new); please do not open a public issue for something exploitable.
+- **Something not working, or an idea?** [Open an issue](https://github.com/YeremeyevTimofey/memigo/issues) and say which agent and which computer you use.
+- **A security problem?** [Report it privately](https://github.com/YeremeyevTimofey/memigo/security/advisories/new); please do not open a public issue for something exploitable.
 - **Want to contribute?** Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## License

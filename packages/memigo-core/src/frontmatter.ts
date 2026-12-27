@@ -1,5 +1,5 @@
 import matter from 'gray-matter';
-import { LoamError } from './types';
+import { MemigoError } from './types';
 
 /**
  * gray-matter ships a JavaScript front-matter engine (`---js`) that evaluates code. Skills come from
@@ -7,7 +7,7 @@ import { LoamError } from './types';
  */
 const refuse = {
   parse: () => {
-    throw new LoamError('Only plain YAML front matter is allowed.');
+    throw new MemigoError('Only plain YAML front matter is allowed.');
   },
 };
 const ENGINES = {
@@ -58,16 +58,16 @@ export function parseDoc(raw: string): ParsedDoc {
   if (text.startsWith('---')) {
     const firstLine = text.slice(0, text.indexOf('\n') === -1 ? text.length : text.indexOf('\n'));
     if (firstLine.trim() !== '---') {
-      throw new LoamError('The front matter must start with a plain "---" line.');
+      throw new MemigoError('The front matter must start with a plain "---" line.');
     }
   }
   let parsed;
   try {
     parsed = matter(text, { engines: ENGINES });
   } catch (error) {
-    if (error instanceof LoamError) throw error;
+    if (error instanceof MemigoError) throw error;
     const reason = error instanceof Error ? error.message.split('\n')[0] : 'unknown error';
-    throw new LoamError(`The front matter at the top of the file could not be read (${reason}).`);
+    throw new MemigoError(`The front matter at the top of the file could not be read (${reason}).`);
   }
   const data = normalizeValue(parsed.data) as Record<string, unknown>;
   const hasFrontmatter = text.startsWith('---') && Object.keys(data).length > 0;
@@ -95,7 +95,7 @@ function dumpValue(key: string, value: unknown): string {
     try {
       return JSON.stringify(value);
     } catch {
-      throw new LoamError(`Front matter field "${key}" cannot be written.`);
+      throw new MemigoError(`Front matter field "${key}" cannot be written.`);
     }
   }
   return scalar(value as string | number | boolean | null);

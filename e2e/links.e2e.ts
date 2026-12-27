@@ -49,7 +49,7 @@ describe('the website points to the repository and its files', () => {
       const byText = (t: string) => links.find((l) => l.text === t)?.href;
       expect(byText('Read the code on GitHub')).toBe(cfg.githubUrl);
       expect(byText('How each promise is checked')).toBe(cfg.fileUrl('docs/ARCHITECTURE.md#privacy-each-claim-and-how-it-is-checked'));
-      expect(byText('The skill checker')).toBe(cfg.fileUrl('packages/loam-core/src/scanner.ts'));
+      expect(byText('The skill checker')).toBe(cfg.fileUrl('packages/memigo-core/src/scanner.ts'));
       expect(byText('Security policy')).toBe(cfg.fileUrl('SECURITY.md'));
       const footer = await page.getByRole('navigation', { name: 'Footer' }).getByRole('link').evaluateAll((as) => as.map((a) => [(a.textContent ?? '').trim(), (a as HTMLAnchorElement).getAttribute('href')]));
       expect(footer).toEqual([

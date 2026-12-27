@@ -1,4 +1,4 @@
-import { isKnowledgeBase, needsMigration } from '@loam/core';
+import { isKnowledgeBase, needsMigration } from '@memigo/core';
 import { REPO } from './cli';
 import type { Ctx } from './context';
 import { sqliteWorks } from './search/search-index';

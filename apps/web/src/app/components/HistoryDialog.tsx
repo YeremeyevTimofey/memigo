@@ -1,4 +1,4 @@
-import { effectiveChanges, isManagedPath, type HistoryEntry, type Plan } from '@loam/core';
+import { effectiveChanges, isManagedPath, type HistoryEntry, type Plan } from '@memigo/core';
 import { RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp } from '../context';

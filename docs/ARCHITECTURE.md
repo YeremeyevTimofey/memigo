@@ -33,7 +33,7 @@ How Memigo is built, why it is built that way, and what each claim of the produc
                                      └─────────────────────────────────────────────┘
 ```
 
-`packages/loam-core` is the one place where the rules live: schema, scoring, the skill scanner, processes as pipelines, skills made on request, context, Context Lint, history/restore. The app and the server both implement the same small `KbStore` interface (browser folder, in-memory demo, Node disk) and share every operation, so the browser and the server cannot disagree about a rule.
+`packages/memigo-core` is the one place where the rules live: schema, scoring, the skill scanner, processes as pipelines, skills made on request, context, Context Lint, history/restore. The app and the server both implement the same small `KbStore` interface (browser folder, in-memory demo, Node disk) and share every operation, so the browser and the server cannot disagree about a rule.
 
 Every edit is first a **plan** (the files that would change plus the audit entries). The app shows a plan as a diff and applies it on *Apply*; the MCP server applies it immediately and returns the diff to the agent. Applying refuses if a file changed after the preview.
 
@@ -100,7 +100,7 @@ Not done: finding the folder from the agent's working directory.
 
 ### Copy for any chat
 
-`packages/loam-core/src/chat-context.ts`, `apps/web/src/app/components/ChatCopyDialog.tsx`.
+`packages/memigo-core/src/chat-context.ts`, `apps/web/src/app/components/ChatCopyDialog.tsx`.
 
 | Decision | Why |
 |---|---|
@@ -149,7 +149,7 @@ The interview script lives in the user's folder (`.memigo/interview.json`), so i
 
 A skill is someone else's instruction text for an agent that can read your folder. So:
 
-1. **Static scanner** (`packages/loam-core/src/scanner.ts`, one implementation for the browser and the server). It points out what looks risky and never decides for the person. **High risk** (shown first; the skill is added only after the person says they understand the risk): `delete`, `network` (commands such as curl, “send … to a server”, raw addresses), `exfiltration` (reading everything and sending it), `injection` (“ignore previous instructions”, role resets, forged frame markers, hidden/zero-width characters, look-alike letters), `escape` (`../`, absolute paths, `~/`, drive letters, `.ssh`, `.env`), `credentials`. **Notices** (shown, nothing stops): links (`https://…`, bare domains), words about the internet or APIs (download, upload), over 1000 words, empty/template description, no licence, more than `read`, tools not in your profile, hidden comments or encoded blocks, declared tool permissions. Rules also run on a look-alike-folded copy of each line and on Russian phrasings. A skill that cannot be read at all, is over 100 KB or has a name that is taken is a plain error, not a finding.
+1. **Static scanner** (`packages/memigo-core/src/scanner.ts`, one implementation for the browser and the server). It points out what looks risky and never decides for the person. **High risk** (shown first; the skill is added only after the person says they understand the risk): `delete`, `network` (commands such as curl, “send … to a server”, raw addresses), `exfiltration` (reading everything and sending it), `injection` (“ignore previous instructions”, role resets, forged frame markers, hidden/zero-width characters, look-alike letters), `escape` (`../`, absolute paths, `~/`, drive letters, `.ssh`, `.env`), `credentials`. **Notices** (shown, nothing stops): links (`https://…`, bare domains), words about the internet or APIs (download, upload), over 1000 words, empty/template description, no licence, more than `read`, tools not in your profile, hidden comments or encoded blocks, declared tool permissions. Rules also run on a look-alike-folded copy of each line and on Russian phrasings. A skill that cannot be read at all, is over 100 KB or has a name that is taken is a plain error, not a finding.
 2. **Capabilities.** Imported skills are `read` only, whatever they declare. A skill that declares `network` or `write` is flagged; it still cannot write or use the network. A skill that says `read` but tells the agent to write to the base is flagged too.
 3. **Untrusted-text frame.** `memigo_get_skill`, `memigo_read` and the copies in the agent skill folders wrap imported text in a warning frame (a skill added after a high-risk scan is also marked FLAGGED); forged frame markers inside the text are neutralised.
 4. **Review by the user's own agent** (`memigo_review_skill`): the text is served inside an “UNTRUSTED DATA” frame with a seven-point checklist. The verdict goes into the skill's header and the UI. **A verdict never grants anything** — it is not used in any access decision (enforced by `npm run check:rules`).
