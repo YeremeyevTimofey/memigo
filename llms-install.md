@@ -52,6 +52,8 @@ Where it goes, by client:
 | Codex | `codex mcp add memigo -- npx -y memigo-mcp --folder "<FULL PATH OF THE MEMIGO FOLDER>"`, or `[mcp_servers.memigo]` in `~/.codex/config.toml` (add `startup_timeout_sec = 60`) |
 | Another client | the entry above, in its own MCP settings. Memigo has not been tried with it: tell the person so, and make sure the check in step 4 passes |
 
+On Windows, end the Claude Code and Codex commands with `"--" cmd /c npx -y memigo-mcp` and the folder: PowerShell drops a `--` without quotes, and npx needs `cmd /c`. In Git Bash write `cmd //c`, because it turns `/c` into `C:/`. Then look at the saved entry: its `args` must start with `/c`.
+
 Claude Desktop does not need any of this: the person installs the extension instead (https://memigo.org/install).
 
 ## 4. Check that it works

@@ -60,7 +60,7 @@ You need [Node](https://nodejs.org) 22 or newer (`node --version`). Replace `<pa
 | **Claude Code** | `claude mcp add --transport stdio --scope user memigo -- npx -y memigo-mcp --folder <path>` |
 | **Codex** | `codex mcp add memigo -- npx -y memigo-mcp --folder <path>` |
 
-The app's **Connect your agent** screen writes the exact command or config for your agent and your folder, and the [install guide](https://memigo.org/install) shows them step by step. The same instructions your agent follows are in [llms-install.md](llms-install.md).
+These commands are for Mac and Linux; the Windows ones are in the app. Its **Connect your agent** screen writes the exact command or config for your agent and your folder, and the [install guide](https://memigo.org/install) shows them step by step. The same instructions your agent follows are in [llms-install.md](llms-install.md).
 
 </details>
 

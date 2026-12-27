@@ -137,6 +137,10 @@ export function connectFor(agent: AgentId, opts: { os: Os; npmPackage: string; f
   const { os, npmPackage, folder } = opts;
   const server = serverCommand({ os, npmPackage, folder });
   const shellLine = [server.command, ...server.args.map((a) => quoteArg(a, os))].join(' ');
+  // Git Bash turns `/c` into `C:/`, so on Windows we name the terminals the command works in. PowerShell drops a bare `--` before
+  // it reaches Claude Code installed from npm; in quotes it gets through, there and in Command Prompt.
+  const terminalTitle = os === 'windows' ? 'Run this in PowerShell or Command Prompt' : 'Run this in your terminal';
+  const claudeDashes = os === 'windows' ? '"--"' : '--';
   const mcpServers = { mcpServers: { [SERVER_NAME]: server } };
   const firstRun = 'The first start downloads the server (about 15 MB) and can take up to a minute.';
 
@@ -149,9 +153,9 @@ export function connectFor(agent: AgentId, opts: { os: Os; npmPackage: string; f
         blocks: [
           {
             kind: 'command',
-            title: 'Run this in your terminal',
+            title: terminalTitle,
             language: 'bash',
-            text: `claude mcp add --transport stdio --scope user ${SERVER_NAME} -- ${shellLine}`,
+            text: `claude mcp add --transport stdio --scope user ${SERVER_NAME} ${claudeDashes} ${shellLine}`,
             note: `“--scope user” makes Memigo available in every project. ${firstRun}`,
           },
         ],
@@ -179,7 +183,7 @@ export function connectFor(agent: AgentId, opts: { os: Os; npmPackage: string; f
       const toml = [`[mcp_servers.${SERVER_NAME}]`, `command = ${JSON.stringify(server.command)}`, `args = [${server.args.map((a) => JSON.stringify(a)).join(', ')}]`, 'startup_timeout_sec = 60'].join('\n');
       return {
         blocks: [
-          { kind: 'command', title: 'Run this in your terminal', language: 'bash', text: `codex mcp add ${SERVER_NAME} -- ${shellLine}`, note: firstRun },
+          { kind: 'command', title: terminalTitle, language: 'bash', text: `codex mcp add ${SERVER_NAME} -- ${shellLine}`, note: firstRun },
           { kind: 'file', title: 'Or add it to Codex’s config', file: homeFile(os, '~/.codex/config.toml', '%USERPROFILE%\\.codex\\config.toml'), language: 'toml', text: toml, note: 'The 60 seconds give the first start time to download the server.' },
         ],
         after: ['Codex reads AGENTS.md from your folder by itself, and skills from .agents/skills, which Memigo keeps up to date by itself.'],

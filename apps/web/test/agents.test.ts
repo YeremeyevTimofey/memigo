@@ -133,9 +133,15 @@ describe('the commands people paste into a terminal survive a real shell', () =>
 });
 
 describe('Windows commands (shape only: they cannot run here)', () => {
-  it('wrap the path in double quotes and go through cmd /c', () => {
-    expect(block('claude-code', 'command', 'C:\\Users\\Sarah\\My Memigo', 'windows').text).toBe('claude mcp add --transport stdio --scope user memigo -- cmd /c npx -y memigo-mcp --folder "C:\\Users\\Sarah\\My Memigo"');
+  it('wrap the path in double quotes, go through cmd /c, and quote the -- that PowerShell would drop', () => {
+    expect(block('claude-code', 'command', 'C:\\Users\\Sarah\\My Memigo', 'windows').text).toBe('claude mcp add --transport stdio --scope user memigo "--" cmd /c npx -y memigo-mcp --folder "C:\\Users\\Sarah\\My Memigo"');
     expect(block('codex', 'command', 'D:\\Memigo', 'windows').text).toBe('codex mcp add memigo -- cmd /c npx -y memigo-mcp --folder "D:\\Memigo"');
+  });
+  it('say which terminals to use: Git Bash turns /c into C:/', () => {
+    for (const agent of ['claude-code', 'codex'] as const) {
+      expect(block(agent, 'command', 'D:\\Memigo', 'windows').title, agent).toBe('Run this in PowerShell or Command Prompt');
+      expect(block(agent, 'command').title, agent).toBe('Run this in your terminal');
+    }
   });
   it('config file locations follow the system', () => {
     expect(block('cursor', 'file', 'x', 'mac').file).toBe('~/.cursor/mcp.json');
@@ -223,5 +229,8 @@ describe('the static buttons and files outside the app agree with the app', () =
     }
     expect(text).toContain(`claude mcp add --transport stdio --scope user memigo -- npx -y ${PKG} --folder`);
     expect(text).toContain(`codex mcp add memigo -- npx -y ${PKG} --folder`);
+    // on Windows an agent has to change three things; it is told how, in the spelling the app uses
+    expect(text).toContain(`\`"--" cmd /c npx -y ${PKG}\``);
+    expect(text).toMatch(/In Git Bash write `cmd \/\/c`/);
   });
 });

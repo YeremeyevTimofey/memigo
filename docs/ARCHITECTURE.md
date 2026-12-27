@@ -92,7 +92,7 @@ The *Connect your agent* screen generates the exact command or config for the ch
 | Windsurf | `mcpServers` in `~/.codeium/windsurf/mcp_config.json` |
 | Any other | the common `mcpServers` JSON shape |
 
-On Windows the server is started through `cmd /c npx …`, which every client expects. The generator is a pure function, tested with real parsers (JSON, TOML), by decoding the Cursor and VS Code links, and by running the shell commands for ten awkward paths (spaces, quotes, `$`, backticks, Unicode, `~`) through a real `sh` with stand-ins for the CLIs.
+On Windows the server is started through `cmd /c npx …`, which every client expects. The Claude Code command has its `--` in quotes there, because PowerShell drops a bare one, and the app says to use PowerShell or Command Prompt, because Git Bash turns `/c` into `C:/`. The generator is a pure function, tested with real parsers (JSON, TOML), by decoding the Cursor and VS Code links, and by running the shell commands for ten awkward paths (spaces, quotes, `$`, backticks, Unicode, `~`) through a real `sh` with stand-ins for the CLIs.
 
 **3. Chats that cannot run a local server (ChatGPT, Gemini, claude.ai in a browser): “Copy for any chat”.** A button on the process page and on each skill card turns one process or skill into text to paste. See the next section.
 

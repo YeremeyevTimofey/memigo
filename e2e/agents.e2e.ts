@@ -157,6 +157,7 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
       await page.getByLabel(/Full path of the folder/).fill('C:\\Users\\Sarah\\Documents\\Memigo');
       const [winCommand, winToml] = await codeBlocks(page);
       expect(winCommand).toBe(`codex mcp add memigo -- cmd /c npx -y ${cfg.npmPackage} --folder "C:\\Users\\Sarah\\Documents\\Memigo"`);
+      expect(await page.getByText('Run this in PowerShell or Command Prompt').count()).toBe(1);
       expect((parseToml(winToml!) as { mcp_servers: { memigo: { command: string; args: string[] } } }).mcp_servers.memigo).toMatchObject({ command: 'cmd', args: ['/c', 'npx', '-y', cfg.npmPackage, '--folder', 'C:\\Users\\Sarah\\Documents\\Memigo'] });
     } finally {
       await context.close();
@@ -167,6 +168,9 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
     const { context, page } = await freshApp();
     try {
       await pickAgent(page, 'Claude Code');
+      await setSystem(page, 'Windows');
+      await page.getByLabel(/Full path of the folder/).fill('C:\\Users\\Sarah\\My Memigo');
+      expect((await codeBlocks(page))[0]).toBe(`claude mcp add --transport stdio --scope user memigo "--" cmd /c npx -y ${cfg.npmPackage} --folder "C:\\Users\\Sarah\\My Memigo"`);
       await setSystem(page, 'Linux');
       await page.getByLabel(/Full path of the folder/).fill('/home/sarah/Memigo');
       expect((await codeBlocks(page))[0]).toBe(`claude mcp add --transport stdio --scope user memigo -- npx -y ${cfg.npmPackage} --folder /home/sarah/Memigo`);
