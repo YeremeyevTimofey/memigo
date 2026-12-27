@@ -1,7 +1,9 @@
+import { rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { FILE, parseDoc } from '@loam/core';
 import type { NodeStore } from '../node-store';
+import { excerpt } from './excerpt';
 
 export interface Hit {
   path: string;
@@ -36,6 +38,21 @@ function loadDriver(): ((file: string) => Db) | null {
     return null;
   }
 }
+
+/** Whether SQLite and its full-text search work on this computer. Touches no file. */
+export function sqliteWorks(): boolean {
+  try {
+    const db = loadDriver()?.(':memory:');
+    db?.exec('CREATE VIRTUAL TABLE t USING fts5(x)');
+    db?.close();
+    return Boolean(db);
+  } catch {
+    return false;
+  }
+}
+
+/** The file is not a database, or a part of it is broken. Not a lack of rights or a busy file: a new index would not help there. */
+const isDamaged = (error: unknown): boolean => /^SQLITE_(CORRUPT|NOTADB)/.test(String((error as { code?: unknown } | null)?.code));
 
 function toDoc(rel: string, raw: string): Doc {
   let body = raw;
@@ -83,11 +100,40 @@ export class SearchIndex {
     const open = loadDriver();
     if (!open) return;
     try {
-      this.db = open(this.dbFile);
-      this.setup();
+      this.openDb(open);
     } catch (error) {
-      process.stderr.write(`[memigo] could not open ${this.dbFile}: ${(error as Error).message}\n`);
-      this.db = null;
+      try {
+        if (!isDamaged(error)) throw error;
+        await this.removeIndex();
+        this.openDb(open);
+      } catch (last) {
+        process.stderr.write(`[memigo] could not open ${this.dbFile}: ${(last as Error).message}\n`);
+        this.close();
+      }
+    }
+  }
+
+  private openDb(open: (file: string) => Db): void {
+    this.db = open(this.dbFile);
+    this.setup();
+  }
+
+  /** The index holds nothing of its own: everything in it is read from the notes again. */
+  private async removeIndex(): Promise<void> {
+    this.close();
+    for (const end of ['', '-journal', '-wal', '-shm']) await rm(`${this.dbFile}${end}`, { force: true });
+  }
+
+  /** Runs a job on the index. If the index turns out to be damaged, makes a new one and runs the job once more. */
+  private async withHealthyIndex<T>(job: () => Promise<T>): Promise<T> {
+    try {
+      return await job();
+    } catch (error) {
+      if (!isDamaged(error)) throw error;
+      process.stderr.write(`[memigo] the search index is damaged and is made again: ${(error as Error).message}\n`);
+      await this.removeIndex();
+      this.tried = false;
+      return job();
     }
   }
 
@@ -104,6 +150,10 @@ export class SearchIndex {
 
   /** Re-reads only the files that changed since the last call. */
   async sync(): Promise<void> {
+    await this.withHealthyIndex(() => this.update());
+  }
+
+  private async update(): Promise<void> {
     await this.ensureDb();
     const stats = await this.store.markdownStats();
     if (!this.db) {
@@ -147,18 +197,20 @@ export class SearchIndex {
   }
 
   async search(query: string, limit: number): Promise<Hit[]> {
-    await this.sync();
+    return this.withHealthyIndex(() => this.find(query, limit));
+  }
+
+  private async find(query: string, limit: number): Promise<Hit[]> {
+    await this.update();
     const terms = [...new Set((query.toLowerCase().match(WORDS) ?? []).slice(0, 12))];
     if (terms.length === 0) return [];
     if (!this.db) return this.basicSearch(terms, limit);
     const match = terms.map((t) => `"${t}"*`).join(' OR ');
     const rows = this.db
-      .prepare(
-        `SELECT path, title, snippet(docs, 2, '[', ']', ' … ', 16) AS snippet
-         FROM docs WHERE docs MATCH ? ORDER BY bm25(docs, 0.0, 4.0, 1.0) LIMIT ?`,
-      )
-      .all(match, limit) as Hit[];
-    return rows.map((r) => ({ ...r, snippet: r.snippet.replace(/\s+/g, ' ').trim() }));
+      .prepare('SELECT rowid AS id, path, title FROM docs WHERE docs MATCH ? ORDER BY bm25(docs, 0.0, 4.0, 1.0) LIMIT ?')
+      .all(match, limit) as { id: number; path: string; title: string }[];
+    const body = this.db.prepare('SELECT body FROM docs WHERE rowid = ?');
+    return rows.map(({ id, path: file, title }) => ({ path: file, title, snippet: excerpt((body.all(id) as { body: string }[])[0]?.body ?? '', terms) }));
   }
 
   private basicSearch(terms: string[], limit: number): Hit[] {
@@ -179,5 +231,6 @@ export class SearchIndex {
 
   close(): void {
     this.db?.close();
+    this.db = null;
   }
 }

@@ -4,6 +4,7 @@ import {
   APP_URL,
   CONTEXT_KINDS,
   DIR,
+  FILE,
   LEGACY,
   needsMigration,
   contextDigest,
@@ -47,6 +48,26 @@ export function processLine(p: ProcessInfo): string {
   return `- ${p.slug}: ${f.title} | ${FREQUENCY_LABEL[f.frequency].toLowerCase()}, ${f.minutes_per_run} min, ${hoursText(p.hours)} | ${shape} | ${state}${skill}`;
 }
 
+/** About as much as an agent takes in one answer. A whole transcript would fill its memory or be cut off without a word. */
+const READ_LIMIT = 60_000;
+
+function firstPart(text: string): string {
+  if (text.length <= READ_LIMIT) return text;
+  const lineEnd = text.lastIndexOf('\n', READ_LIMIT);
+  const part = text.slice(0, lineEnd > READ_LIMIT / 2 ? lineEnd : READ_LIMIT);
+  const n = (x: number) => x.toLocaleString('en-US');
+  return `${part}\n\n(This file is long: these are the first ${n(part.length)} of ${n(text.length)} characters. Use memigo_search to find the part you need.)`;
+}
+
+const cannotBeRead = (path: string, error: string) => (error.startsWith(path) ? error : `${path} cannot be read: ${error}`);
+
+/** Files that are there but cannot be read, so that a process or a profile does not seem to be missing. */
+function unreadableLines(snap: KbSnapshot): string[] {
+  const bad = [...(snap.profileError ? [{ path: FILE.profile, error: snap.profileError }] : []), ...snap.invalidProcesses, ...snap.invalidSkills];
+  if (!bad.length) return [];
+  return ['', 'Tell the user about these files. They exist, but something in the header at the top is wrong. Do not make new ones instead:', ...bad.slice(0, 5).map((b) => `- ${cannotBeRead(b.path, b.error).slice(0, 220)}`), ...(bad.length > 5 ? [`… and ${bad.length - 5} more. Use memigo_lint.`] : [])];
+}
+
 export function overviewText(label: string, snap: KbSnapshot, contextLine: string | null = null): string {
   const lines: string[] = [`Memigo knowledge base "${label}".`];
   const p = snap.profile;
@@ -54,7 +75,7 @@ export function overviewText(label: string, snap: KbSnapshot, contextLine: strin
     const who = [p.fm.name, p.fm.role && (p.fm.company ? `${p.fm.role} at ${p.fm.company}` : p.fm.role)].filter(Boolean).join(', ');
     lines.push(`Owner: ${who || 'not set'}${p.fm.industry ? ` (${p.fm.industry})` : ''}.`);
     if (p.fm.tools.length) lines.push(`Tools: ${p.fm.tools.join(', ')}.`);
-  } else lines.push('Owner: profile not filled in yet.');
+  } else if (!snap.profileError) lines.push('Owner: profile not filled in yet.');
   if (contextLine) lines.push(contextLine);
   const status = snap.state?.interview.status ?? 'not_started';
   lines.push(`Onboarding interview: ${status.replace('_', ' ')}.`);
@@ -64,6 +85,7 @@ export function overviewText(label: string, snap: KbSnapshot, contextLine: strin
     for (const proc of snap.processes.slice(0, 12)) lines.push(processLine(proc));
     if (snap.processes.length > 12) lines.push(`… and ${snap.processes.length - 12} more. Use memigo_search.`);
   } else lines.push('', 'No processes yet.');
+  lines.push(...unreadableLines(snap));
   const imported = snap.skills.filter((s) => s.fm.source === 'imported').length;
   lines.push('', `Skills: ${snap.skills.length}${imported ? ` (${imported} imported)` : ''}. A process gets a skill only when the user asks. Call memigo_find_skill with the task before any task.`);
   lines.push('Read order: memigo_find_skill → memigo_get_skill / memigo_get_process → profile.md only if needed. Never read the whole folder.');
@@ -125,6 +147,8 @@ export function registerReadTools(server: McpServer, ctx: Ctx): void {
       const snap = await loadKb(ready.store, ready.today());
       const proc = snap.processes.find((p) => p.slug === slug);
       if (!proc) {
+        const bad = snap.invalidProcesses.find((p) => p.path === `processes/${slug}/process.md`);
+        if (bad) throw new LoamError(`${cannotBeRead(bad.path, bad.error)} The process is there: tell the user that the header at the top of this file has to be put right.`);
         const known = snap.processes.map((p) => p.slug);
         throw new LoamError(`There is no process "${slug}". ${known.length ? `Known processes: ${known.join(', ')}.` : 'There are no processes yet.'}`);
       }
@@ -202,7 +226,7 @@ export function registerReadTools(server: McpServer, ctx: Ctx): void {
           return { text: `${clean} is not a valid skill file, so it was not returned.`, isError: true };
         }
       }
-      return text;
+      return firstPart(text);
     },
   });
 }

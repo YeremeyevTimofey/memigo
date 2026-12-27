@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { LoamError, unifiedDiff, applyPlan, planSyncAgentSkills, touchesSkills, type Plan } from '@loam/core';
 import { ZodError, type z } from 'zod';
 import type { Ctx, Ready } from '../context';
+import { withFolderLock } from '../folder-lock';
 
 type Shape = Record<string, z.ZodType>;
 export type ToolResult = string | { text: string; isError?: boolean };
@@ -11,7 +12,7 @@ export interface ToolDef<S extends Shape> {
   title: string;
   description: string;
   input: S;
-  /** `write` tools run one at a time. */
+  /** `write` tools run one at a time, also when several agents use the folder. */
   kind: 'read' | 'write';
   handler: (args: { [K in keyof S]: z.infer<S[K]> }, ready: Ready) => Promise<ToolResult>;
 }
@@ -38,7 +39,8 @@ export function defineTool<S extends Shape>(server: McpServer, ctx: Ctx, def: To
         return def.handler(args, ctx.ready);
       };
       try {
-        const result = await (def.kind === 'write' ? ctx.lock.run(run) : run());
+        const alone = () => (ctx.ready ? withFolderLock(ctx.ready.store.root, run) : run());
+        const result = await (def.kind === 'write' ? ctx.lock.run(alone) : run());
         const { text, isError } = typeof result === 'string' ? { text: result, isError: false } : result;
         return { content: [{ type: 'text' as const, text }], ...(isError ? { isError: true } : {}) };
       } catch (error) {

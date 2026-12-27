@@ -1,6 +1,6 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { isKnowledgeBase, needsMigration } from '@loam/core';
-import { parseCli, REPO, USAGE } from './cli';
+import { checkReport } from './check';
+import { parseCli, USAGE } from './cli';
 import { createContext } from './context';
 import { createLoamServer, SERVER_VERSION } from './server';
 
@@ -23,25 +23,8 @@ if (cli.kind === 'error') {
 const ctx = createContext(cli.folder);
 
 if (cli.kind === 'check') {
-  const major = Number(process.versions.node.split('.')[0]);
-  const lines = [`Memigo MCP server ${SERVER_VERSION}`, `Node ${process.versions.node} ${major >= 22 ? '(ok)' : '(too old: Node 22 or newer is needed)'}`];
-  let ok = major >= 22;
-  if (ctx.ready) {
-    lines.push(`Folder ${ctx.ready.store.root} (found)`);
-    const base = await isKnowledgeBase(ctx.ready.store);
-    const older = await needsMigration(ctx.ready.store);
-    lines.push(older ? 'Memigo knowledge base: yes, made by an older version. Your agent will ask you to update it when you first use it.' : base ? 'Memigo knowledge base: yes' : 'Memigo knowledge base: NOT yet. That is fine: your agent can set it up when you first ask (it will ask you), or open the Memigo app in Chrome or Edge and choose this same folder.');
-    ok = ok && (base || older);
-    await ctx.ready.search.sync().catch(() => undefined);
-    // The index is only opened in an up-to-date base, so before the update there is nothing to say about it.
-    if (!older) lines.push(`Search: ${ctx.ready.search.mode === 'fts5' ? 'SQLite full-text index (ok)' : 'basic keyword scan (the SQLite module did not load; everything else works)'}`);
-  } else {
-    lines.push(`Folder: ${ctx.problem}`);
-    ok = false;
-  }
-  if (!ok && REPO) lines.push(`Still stuck? Tell us which agent and computer you use: ${REPO}/issues`);
+  const { ok, lines } = await checkReport(ctx);
   process.stdout.write(`${lines.join('\n')}\n`);
-  ctx.ready?.search.close();
   process.exit(ok ? 0 : 1);
 }
 

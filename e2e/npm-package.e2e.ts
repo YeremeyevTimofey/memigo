@@ -66,13 +66,14 @@ describe('the memigo-mcp npm package', () => {
   it('--check tells a person what is wrong and what to do', async () => {
     const empty = mkdtempSync(path.join(tmpdir(), 'memigo empty-'));
     cleanup.push(empty);
-    const bad = await npx(['--check', '--folder', empty]);
-    expect(bad.code).toBe(1);
-    expect(bad.out).toMatch(/Memigo knowledge base: NOT yet\. That is fine: your agent can set it up/);
-    expect(bad.out).toContain(`Still stuck? Tell us which agent and computer you use: ${site.issuesUrl}`);
+    const fresh = await npx(['--check', '--folder', empty]);
+    expect(fresh.code, fresh.out + fresh.err).toBe(0); // the setup instructions run this on a folder that is still empty
+    expect(fresh.out).toMatch(/Memigo knowledge base: NOT yet\. That is fine: your agent can set it up/);
+    expect(fresh.out).toContain('SQLite full-text index (ok)');
     const missing = await npx(['--check', '--folder', path.join(empty, 'nope')]);
     expect(missing.code).toBe(1);
     expect(missing.out).toMatch(/does not exist/);
+    expect(missing.out).toContain(`Still stuck? Tell us which agent and computer you use: ${site.issuesUrl}`);
     const good = await npx(['--check', '--folder', folder]);
     expect(good.code, good.out + good.err).toBe(0);
     expect(good.out).toContain('Memigo knowledge base: yes');
