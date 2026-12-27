@@ -8,7 +8,7 @@ Nothing here is a promise of a number of stars. The first hundred usually come f
 
 - [ ] The release exists: `v0.2.0` tagged, `memigo.mcpb` downloads from `/download/memigo.mcpb`, `memigo-mcp` is on npm (see [PUBLISHING.md](PUBLISHING.md)). Until then the download address leads to a GitHub "404" (a local dev server hands out the extension you built with `npm run pack:mcpb` instead).
 - [ ] The real domain is in [`site.config.json`](../site.config.json) and the site is live.
-- [ ] **Tried in the real clients**, on a computer that is not yours: Claude Desktop (the `.mcpb`), and the config for each agent you name on the site (Cursor, Codex, VS Code, Gemini CLI, Windsurf, Claude Code). The tests prove the server and the generated configs; they do not run those programs. Do not claim an agent works until you have seen it work.
+- [ ] **Tried in the real clients**, on a computer that is not yours: Claude Desktop (the `.mcpb`), and each agent in `testedAgents` ([`site.config.json`](../site.config.json)), the only ones the site names. The tests prove the server and the generated configs; they do not run those programs. Do not add an agent until you have seen it work.
 - [ ] The three drawn pictures in the install guide (`apps/web/public/shots/install-*.png`) are replaced with real screenshots.
 - [ ] A 60 to 90 second demo (GIF or video) is at the top of the README.
 - [ ] The privacy policy sentence is in the README (some directories reject without one): the app and the server make no network requests, nothing leaves the computer.
@@ -20,12 +20,12 @@ Run in a clone of the repository (needs the GitHub CLI signed in as the owner):
 
 ```bash
 gh repo edit \
-  --description "Work context for AI agents: your processes, examples and corrections as plain files you own. Made for MCP agents such as Claude, Cursor, Codex and Gemini. Local-first, no account." \
+  --description "Work context for AI agents: your processes, examples and corrections as plain files you own. Works with Claude Desktop, Claude Code and Codex. Local-first, no account." \
   --homepage "https://memigo.org" \
   --enable-discussions \
   --add-topic mcp --add-topic mcp-server --add-topic model-context-protocol \
   --add-topic ai-agents --add-topic agents-md --add-topic agent-skills \
-  --add-topic claude --add-topic cursor --add-topic codex --add-topic gemini-cli \
+  --add-topic claude --add-topic claude-code --add-topic codex \
   --add-topic knowledge-base --add-topic local-first
 ```
 
@@ -41,8 +41,8 @@ Do these on launch day, in this order. Each takes minutes except where noted.
 | **awesome-mcp-servers** | Pull request to [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers/blob/main/CONTRIBUTING.md): fork, add one line in the right category, rebase before you open it. It can take weeks to be looked at |
 | **mcpservers.org** | The form at <https://mcpservers.org/submit> (the list by wong2 takes no pull requests) |
 | **Glama, mcp.so** | Glama indexes open repositories by itself; claim yours. mcp.so takes a repository address for free (ignore the paid option) |
-| **Cline marketplace** | An issue in [cline/mcp-marketplace](https://github.com/cline/mcp-marketplace): repository address, a 400×400 PNG logo (`sips -z 400 400 apps/web/public/icon-512.png --out memigo-400.png` on a Mac), and a sentence confirming that Cline installed it from the README or [llms-install.md](../llms-install.md) |
-| **Cursor** | A post in the forum's [Showcase → Built for Cursor](https://forum.cursor.com/c/showcase/9). The README has an "Add to Cursor" button |
+| **Cline marketplace** (after you have tried Memigo in Cline) | An issue in [cline/mcp-marketplace](https://github.com/cline/mcp-marketplace): repository address, a 400×400 PNG logo (`sips -z 400 400 apps/web/public/icon-512.png --out memigo-400.png` on a Mac), and a sentence confirming that Cline installed it from the README or [llms-install.md](../llms-install.md) |
+| **Cursor** (after you have tried Memigo in Cursor and added it to `testedAgents`) | A post in the forum's [Showcase → Built for Cursor](https://forum.cursor.com/c/showcase/9). The README then has an "Add to Cursor" button |
 | **Skill lists** | [awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills) and [claudeskills.info](https://claudeskills.info/): optional, until there is a skill worth sharing |
 | **Open-source directories** | AlternativeTo, OpenAlternative, DevHunt. Skip the paid AI-tool directories until the free ones show they send visitors |
 
@@ -54,7 +54,7 @@ One concentrated push, a Tuesday to Thursday morning in the US (afternoon in Eur
 
 1. **Show HN** first. Title `Show HN: Memigo – <what it is in plain words>`, link the repository, put the backstory in the first comment, answer every question, never ask for votes. Write it yourself: the moderators ask for text a person wrote.
 2. **Reddit**, one or two communities, each post written for that community (r/ClaudeAI, r/opensource; read each sidebar first; r/selfhosted keeps young projects in a megathread). No copy-pasted text.
-3. **Discord and forums** where people already ask for this: the Claude Discord, the Cursor forum, the OpenAI developer community showcase.
+3. **Discord and forums** where people already ask for this: the Claude Discord, the OpenAI developer community showcase.
 4. Reply fast for the first twelve hours. A thoughtful answer in a thread is worth more than a second post.
 
 **Product Hunt** works better a few days later, once the demo video exists: tagline up to 60 characters, at least three real screenshots, a first comment with the story. It goes live at 00:01 Pacific time.

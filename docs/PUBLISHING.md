@@ -8,7 +8,7 @@ From this folder to a public GitHub repository, a live website, a one-click down
 |---|---|
 | **GitHub** (an organisation is best) | The code, the Releases that carry `memigo.mcpb`, the build pipelines |
 | **Cloudflare** (free) | Hosts the website (`/`, `/install`, `/app`) on your domain through Cloudflare Pages |
-| **npm** (free) | Publishes the `memigo-mcp` package that Claude Code, Cursor, Codex, VS Code, Gemini CLI and others start with `npx` |
+| **npm** (free) | Publishes the `memigo-mcp` package that every agent except Claude Desktop starts with `npx` |
 | A **domain** | `memigo.org` or another; point it at Cloudflare Pages |
 
 ## 1. Put your real addresses in one file
@@ -124,13 +124,13 @@ curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=memigo"   # t
 - The name is `io.github.<owner>/memigo`. A GitHub sign-in only allows names that start with your own user name; if the registry rejects the capital letters of the owner, change the one line in `scripts/lib/registry.mjs` (`mcpName`) and rebuild.
 - Each new release needs `mcp-publisher publish` again (the registry can also be published from GitHub Actions with the repository's own identity; see its documentation).
 - The registry is marked as a preview by its maintainers, so its schema and address can change: `scripts/test/registry.test.ts` checks the generated file against the schema it was written for.
-- Anthropic's own directory no longer accepts `.mcpb` extensions (only plugins), so `memigo.mcpb` stays a direct download. Agents that install servers for people (Cline, for example) can follow [llms-install.md](../llms-install.md).
+- Anthropic's own directory no longer accepts `.mcpb` extensions (only plugins), so `memigo.mcpb` stays a direct download. Agents that install servers for people can follow [llms-install.md](../llms-install.md).
 
 For what to do next, to be found and starred, see [LAUNCH.md](LAUNCH.md).
 
 ## The setup message for other agents
 
-People who use Cursor, Codex, Claude Code and the rest send their agent one message that points at `<site>/llms-install.md`. That file is built from `docs/templates/llms-install.md.tmpl` by `npm run readme` (three copies: the repository root, for GitHub and for installers such as Cline, and `apps/web/public`, which the site serves). It is deployed with the site, so after you change the template, run `npm run readme`, merge, and the next deploy updates what agents read. It names `memigo-mcp` on npm: the message only works once the package is published (section 5).
+People who use Claude Code, Codex or another agent send it one message that points at `<site>/llms-install.md`. That file is built from `docs/templates/llms-install.md.tmpl` by `npm run readme` (three copies: the repository root, for GitHub and for agents that install servers, and `apps/web/public`, which the site serves). It is deployed with the site, so after you change the template, run `npm run readme`, merge, and the next deploy updates what agents read. It names `memigo-mcp` on npm: the message only works once the package is published (section 5).
 
 ## How the one-click download works
 

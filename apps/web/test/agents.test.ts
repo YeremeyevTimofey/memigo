@@ -4,10 +4,15 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parse as parseToml } from 'smol-toml';
 import { afterAll, describe, expect, it } from 'vitest';
-import { AGENTS, checkFolder, connectFor, detectOs, quoteArg, serverCommand, type AgentId, type Os } from '../src/app/lib/agents';
-import { AGENT_SETUP_MESSAGE, LLMS_INSTALL_URL } from '../src/app/lib/links';
+import { fillTemplate, cursorInstallUrl } from '../../../scripts/lib/template.mjs';
+import { AGENT_NAMES, resolveSite } from '../../../scripts/lib/site.mjs';
+import config from '../../../site.config.json';
+import { agentsFor, checkFolder, connectFor, detectOs, quoteArg, serverCommand, type AgentId, type Os } from '../src/app/lib/agents';
+import { AGENT_SETUP_MESSAGE, LLMS_INSTALL_URL, site } from '../src/app/lib/links';
+import { renderInstallAgents } from '../src/landing/install-agents';
 
 const PKG = 'memigo-mcp';
+const root = path.resolve(__dirname, '../../..');
 const TRICKY = ['/Users/sarah/Memigo', '/Users/sarah/My Memigo', "/Users/sarah/Sarah's Memigo", '/Users/sarah/$HOME/Memigo', '/Users/sarah/a`b`/Memigo', '/Users/sarah/semi;colon & amp/Memigo', '/Users/sarah/Папка Memigo', '/Users/sarah/star*glob?/Memigo', '~/Memigo', '/Users/sarah/"quoted"/Memigo'];
 const cfg = (agent: AgentId, folder: string, os: Os = 'mac') => connectFor(agent, { os, npmPackage: PKG, folder });
 const block = (agent: AgentId, kind: string, folder = '/Users/sarah/My Memigo', os: Os = 'mac') => cfg(agent, folder, os).blocks.find((b) => b.kind === kind)!;
@@ -19,10 +24,46 @@ describe('how each agent starts the server', () => {
     expect(serverCommand({ os: 'windows', npmPackage: PKG, folder: 'C:\\Users\\Sarah\\Memigo' })).toEqual({ command: 'cmd', args: ['/c', 'npx', '-y', 'memigo-mcp', '--folder', 'C:\\Users\\Sarah\\Memigo'] });
   });
 
-  it('lists the agents people ask for, Claude Desktop first, and only Claude Desktop needs no Node', () => {
-    expect(AGENTS.map((a) => a.id)).toEqual(['claude-desktop', 'claude-code', 'cursor', 'codex', 'vscode', 'gemini', 'windsurf', 'other']);
-    expect(AGENTS.filter((a) => !a.needsNode).map((a) => a.id)).toEqual(['claude-desktop']);
+  it('knows how to set up every agent in the list of names, and only Claude Desktop needs no Node', () => {
+    const all = agentsFor(Object.keys(AGENT_NAMES));
+    expect(all.map((a) => a.id)).toEqual(['claude-desktop', 'claude-code', 'cursor', 'codex', 'vscode', 'gemini', 'windsurf', 'other']);
+    expect(all.filter((a) => !a.needsNode).map((a) => a.id)).toEqual(['claude-desktop']);
     expect(cfg('claude-desktop', '').blocks).toEqual([]);
+  });
+});
+
+describe('only the agents we have tested are offered (testedAgents in site.config.json)', () => {
+  it('the picker shows the tested agents and "Another agent", which says we have not tried it', () => {
+    const offered = agentsFor(site.testedAgents);
+    expect(offered.map((a) => a.id).sort()).toEqual([...site.testedAgents, 'other'].sort());
+    expect(offered.at(-1)).toMatchObject({ id: 'other', name: 'Another agent' });
+    expect(offered.at(-1)!.blurb).toMatch(/We have not tried it/);
+  });
+
+  it('the names in a sentence come from the same list', () => {
+    const s = resolveSite({ ...config, testedAgents: ['claude-desktop', 'claude-code', 'codex'] });
+    expect([s.agents, s.agentsOr, s.otherAgents, s.otherAgentsOr]).toEqual(['Claude Desktop, Claude Code and Codex', 'Claude Desktop, Claude Code or Codex', 'Claude Code and Codex', 'Claude Code or Codex']);
+    expect(() => resolveSite({ ...config, testedAgents: ['claude-desktop', 'cursr'] })).toThrow(/unknown agent in "testedAgents": cursr\. Known: .*cursor/);
+  });
+
+  it('adding an agent to the list is enough: it appears in the picker, on the install page, in the README and in the setup instructions', () => {
+    const before = ['claude-desktop', 'claude-code', 'codex'];
+    const after = [...before, 'cursor'];
+    const readme = readFileSync(path.join(root, 'docs/templates/README.md.tmpl'), 'utf8');
+    const llms = readFileSync(path.join(root, 'docs/templates/llms-install.md.tmpl'), 'utf8');
+    const texts = (tested: string[]) => ({
+      picker: agentsFor(tested).map((a) => a.name).join(', '),
+      install: renderInstallAgents(PKG, 'https://example.org/app', tested),
+      readme: fillTemplate(readme, {}, tested).text,
+      llms: fillTemplate(llms, {}, tested).text,
+      sentence: resolveSite({ ...config, testedAgents: tested }).agents,
+    });
+    for (const [where, text] of Object.entries(texts(before))) expect(text, where).not.toMatch(/Cursor|one-click install link|\{\{[#/]/);
+    for (const [where, text] of Object.entries(texts(after))) {
+      expect(text, where).toContain('Cursor');
+      expect(text, where).not.toMatch(/Gemini CLI|Windsurf|VS Code|\{\{[#/]/);
+    }
+    expect(texts(after).install).toContain('gives one-click install links for Cursor.');
   });
 });
 
@@ -136,10 +177,9 @@ describe('what people paste as a folder path', () => {
 });
 
 describe('the static buttons and files outside the app agree with the app', () => {
-  const root = path.resolve(__dirname, '../../..');
-
-  it('the "Add to Cursor" button in the README installs exactly what the app would for ~/Memigo, through an https address GitHub keeps', () => {
-    const readme = readFileSync(path.join(root, 'README.md'), 'utf8');
+  it('the "Add to Cursor" button, in the README once Cursor is tested, installs exactly what the app would for ~/Memigo, through an https address GitHub keeps', () => {
+    const template = readFileSync(path.join(root, 'docs/templates/README.md.tmpl'), 'utf8');
+    const readme = fillTemplate(template, { cursorInstallUrl: cursorInstallUrl(PKG) }, ['cursor']).text;
     const m = /\]\((https:\/\/cursor\.com\/install-mcp\?name=([^&)]+)&config=([^)\s]+))\)/.exec(readme);
     expect(m, 'the README has an Add to Cursor link').toBeTruthy();
     expect(m![2]).toBe('memigo');
@@ -151,7 +191,7 @@ describe('the static buttons and files outside the app agree with the app', () =
     expect(appLink).toContain(`config=${m![3]}`);
   });
 
-  it('llms-install.md (for agents such as Cline) shows the same start command as the app', () => {
+  it('llms-install.md shows the same start command as the app', () => {
     const text = readFileSync(path.join(root, 'llms-install.md'), 'utf8');
     const json = /```json\n([\s\S]*?)```/.exec(text)![1]!.replace('<FULL PATH OF THE MEMIGO FOLDER>', '/Users/sarah/Memigo');
     const entry = JSON.parse(json).mcpServers.memigo;
@@ -173,8 +213,9 @@ describe('the static buttons and files outside the app agree with the app', () =
     expect(hosted).not.toMatch(/\{\{/);
   });
 
-  it('the settings files llms-install.md names for each client are the ones the app writes down', () => {
-    const text = readFileSync(path.join(root, 'llms-install.md'), 'utf8');
+  it('the settings files llms-install.md names for each client (once it is tested) are the ones the app writes down', () => {
+    const template = readFileSync(path.join(root, 'docs/templates/llms-install.md.tmpl'), 'utf8');
+    const text = fillTemplate(template, { npmPackage: PKG }, Object.keys(AGENT_NAMES)).text;
     for (const [agent, shown] of [['cursor', '~/.cursor/mcp.json'], ['gemini', '~/.gemini/settings.json'], ['windsurf', '~/.codeium/windsurf/mcp_config.json'], ['vscode', '.vscode/mcp.json'], ['codex', '~/.codex/config.toml']] as const) {
       const files = cfg(agent, '/Users/sarah/Memigo').blocks.filter((b) => b.kind === 'file').map((b) => b.file);
       expect(files, agent).toContain(shown);

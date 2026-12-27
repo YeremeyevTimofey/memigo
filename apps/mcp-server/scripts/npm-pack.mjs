@@ -30,8 +30,8 @@ writeFileSync(
     {
       name: site.npmPackage,
       version,
-      description: 'MCP server for your Memigo knowledge base: gives MCP-capable agents such as Claude, Cursor, Codex, Gemini CLI and VS Code your work context.',
-      keywords: ['mcp', 'model-context-protocol', 'ai-agents', 'knowledge-base', 'claude', 'cursor', 'codex', 'gemini', 'agents-md', 'skills', 'local-first'],
+      description: `MCP server for your Memigo knowledge base: gives ${site.agents} your work context.`,
+      keywords: ['mcp', 'model-context-protocol', 'ai-agents', 'knowledge-base', ...site.testedAgents, 'agents-md', 'skills', 'local-first'],
       license: 'MIT',
       author: site.author,
       homepage: site.siteUrl,
@@ -61,7 +61,7 @@ The MCP server of [Memigo](${site.siteUrl}): it lets your AI agent read (and, wh
 npx -y ${site.npmPackage} --folder /path/to/your/memigo/folder
 \`\`\`
 
-You normally do not run this yourself: add it to your agent's MCP settings. The Memigo app (**Connect your agent**) shows the exact steps and config for Claude Code, Cursor, Codex, VS Code, Gemini CLI, Windsurf and others. Claude Desktop users install the one-click extension instead: ${site.installUrl}
+You normally do not run this yourself: add it to your agent's MCP settings. The Memigo app (**Connect your agent**) shows the exact steps and config for ${site.otherAgents}. Claude Desktop users install the one-click extension instead: ${site.installUrl}
 
 Options: \`--folder <path>\` (or \`MEMIGO_FOLDER\`), \`--check\` (diagnose Node, the folder and search), \`--version\`, \`--help\`. Requires Node 22 or newer.
 

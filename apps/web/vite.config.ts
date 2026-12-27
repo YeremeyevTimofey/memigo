@@ -208,8 +208,12 @@ function siteValues(): Plugin {
     npmPackage: site.npmPackage,
     llmsInstallUrl: site.llmsInstallUrl,
     agentSetupMessage: site.agentSetupMessage,
+    agents: site.agents,
+    agentsOr: site.agentsOr,
+    otherAgents: site.otherAgents,
+    otherAgentsOr: site.otherAgentsOr,
     sarah: renderSarah(summary, { demo, processBase: `${demo}&process=`, skills: `${demo}&screen=skills` }),
-    installAgents: renderInstallAgents(site.npmPackage, `${site.appUrl}`),
+    installAgents: renderInstallAgents(site.npmPackage, `${site.appUrl}`, site.testedAgents),
   };
   return {
     name: 'memigo-site-values',

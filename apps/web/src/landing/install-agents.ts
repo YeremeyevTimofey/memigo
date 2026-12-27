@@ -1,4 +1,4 @@
-import { AGENTS, connectFor } from '../app/lib/agents.ts';
+import { agentsFor, connectFor } from '../app/lib/agents.ts';
 import { esc } from './html.ts';
 
 const PLACEHOLDER = '/path/to/your/Memigo';
@@ -7,8 +7,10 @@ const code = (text: string, label: string) =>
   `<div class="relative"><pre class="m-0 overflow-auto whitespace-pre-wrap break-all rounded-md border border-line bg-bg p-3 pr-3 text-[13px] leading-6" tabindex="0" aria-label="${esc(label)}" data-copy>${esc(text)}</pre></div>`;
 
 /** The install page's section for every agent except Claude Desktop, written from the same code the app uses. */
-export function renderInstallAgents(npmPackage: string, appUrl: string): string {
-  const items = AGENTS.filter((a) => a.id !== 'claude-desktop')
+export function renderInstallAgents(npmPackage: string, appUrl: string, testedAgents: readonly string[]): string {
+  const agents = agentsFor(testedAgents).filter((a) => a.id !== 'claude-desktop');
+  const oneClick = agents.filter((a) => connectFor(a.id, { os: 'mac', npmPackage, folder: PLACEHOLDER }).blocks.some((b) => b.kind === 'link')).map((a) => a.name);
+  const items = agents
     .map((agent) => {
       const connect = connectFor(agent.id, { os: 'mac', npmPackage, folder: PLACEHOLDER });
       const blocks = connect.blocks
@@ -31,5 +33,5 @@ export function renderInstallAgents(npmPackage: string, appUrl: string): string 
   return `<div class="space-y-3">
       ${items}
     </div>
-    <p class="mt-6">These are the Mac and Linux versions. <a href="${esc(appUrl)}">The Memigo app</a> writes the exact command for your system (Windows included) with your folder path filled in, and gives one-click install links for Cursor and VS Code.</p>`;
+    <p class="mt-6">These are the Mac and Linux versions. <a href="${esc(appUrl)}">The Memigo app</a> writes the exact command for your system (Windows included) with your folder path filled in${oneClick.length ? `, and gives one-click install links for ${esc(oneClick.join(' and '))}` : ''}.</p>`;
 }

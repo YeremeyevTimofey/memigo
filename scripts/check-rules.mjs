@@ -20,6 +20,7 @@ const stripComments = (code) => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(
 
 import { execFileSync } from 'node:child_process';
 import { site } from './lib/site-node.mjs';
+import { AGENT_NAMES } from './lib/site.mjs';
 
 const failures = [];
 let checks = 0;
@@ -59,6 +60,22 @@ const REMOVED = /Sync to agents|View audit log|Rebuild skill|Check health|Health
 rule('no text names a button, screen or tool that was removed', '0.2.0', scan(
   [...allProductCode, ...['index.html', 'install.html'].map((f) => path.join(root, 'apps/web', f)), ...under('docs/templates', ['.tmpl']), path.join(root, 'apps/mcp-server/manifest.json')],
   (code) => grep(code, REMOVED),
+));
+
+// --- we promise only the agents we have seen work: "testedAgents" in site.config.json. The configurations of the others stay in
+// agents.ts, and docs/ARCHITECTURE.md and docs/acceptance.md describe them; everything a person reads names tested agents only.
+const UNTESTED = Object.entries(AGENT_NAMES).filter(([id]) => !site.testedAgents.includes(id)).map(([, name]) => name.replace(/ \(.*\)$/, ''));
+const untested = new RegExp(`\\b(?:${[...UNTESTED, ...(site.testedAgents.includes('vscode') ? [] : ['Copilot']), 'Cline', 'OpenCode'].join('|')})\\b`, 'g');
+rule('public texts name only the agents in "testedAgents" (site.config.json)', '0.2.0', scan(
+  [
+    ...allProductCode.filter((f) => !f.endsWith('src/app/lib/agents.ts')),
+    ...under('apps/web/src/landing', ['.ts']),
+    ...['README.md', 'llms-install.md', 'apps/web/index.html', 'apps/web/install.html', 'apps/web/app/index.html', 'apps/web/PRODUCT.md', 'apps/mcp-server/manifest.json', 'apps/mcp-server/scripts/npm-pack.mjs', 'docs/PUBLISHING.md'].map((f) => path.join(root, f)),
+    ...under('.github', ['.yml', '.md']),
+    ...under('apps/web/src/demo-data/kb', ['.md']),
+  ],
+  // GEMINI.md is written for Gemini CLI whether we have tested it or not, and the app says why it is there
+  (code) => grep(stripComments(code).replace(/Point Gemini CLI to AGENTS\.md/g, ''), untested),
 ));
 
 // --- the one rule against made-up names, dates, numbers and promises is said the same way in the pasted chat text and in the MCP

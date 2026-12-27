@@ -439,7 +439,7 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
       rule: 'layout',
       severity: 'medium',
       title: `Your agent's copy of the skills is out of date (${drift.length} file${drift.length === 1 ? '' : 's'})`,
-      detail: 'Agents that read files (Claude Code, Cursor, Codex, Gemini CLI, Copilot) use the copies in .claude/skills and .agents/skills, and they no longer match your skills. Memigo rewrites them whenever a skill is added, changed or deleted.',
+      detail: 'Agents that read files use the copies in .claude/skills and .agents/skills, and they no longer match your skills. Memigo rewrites them whenever a skill is added, changed or deleted.',
       files: drift,
       fix: { kind: 'sync', label: 'Rewrite the agent copies' },
       goto: { screen: 'skills', label: 'Go to skills' },
@@ -452,7 +452,7 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
       rule: 'layout',
       severity: 'medium',
       title: 'The instructions for your agents are out of date',
-      detail: `${protocol.map((p) => p.path).join(' and ')} ${protocol.length === 1 ? 'does' : 'do'} not match this version of Memigo. Agents like Cursor, Codex and Gemini CLI read these files first, so they may not use your base the way it is meant to be used. They are written when the folder is set up, so a folder made by an older Memigo keeps the older text.`,
+      detail: `${protocol.map((p) => p.path).join(' and ')} ${protocol.length === 1 ? 'does' : 'do'} not match this version of Memigo. Agents that open the folder read these files first, so they may not use your base the way it is meant to be used. They are written when the folder is set up, so a folder made by an older Memigo keeps the older text.`,
       files: protocol.map((p) => p.path),
       fix: { kind: 'protocol', label: 'Update the instructions' },
     });

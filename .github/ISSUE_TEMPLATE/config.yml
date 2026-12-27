@@ -5,4 +5,4 @@ contact_links:
     about: Please report vulnerabilities privately (see SECURITY.md).
   - name: Setting up an agent
     url: https://github.com/YeremeyevTimofey/Memigo/blob/main/README.md#get-started
-    about: Commands and configs for Claude Desktop, Claude Code, Cursor, Codex, VS Code, Gemini CLI and more.
+    about: How to connect your agent, by one message or by hand.

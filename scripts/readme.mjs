@@ -1,19 +1,20 @@
 #!/usr/bin/env node
-// Writes README.md and llms-install.md (twice: for GitHub and for the site) from docs/templates/*.tmpl. Addresses come from site.config.json and the numbers
+// Writes README.md and llms-install.md (twice: for GitHub and for the site) from docs/templates/*.tmpl. Addresses and the tested agents come from site.config.json and the numbers
 // from the sample knowledge base's summary.json, so neither file can disagree with the site or the product.
 //   node scripts/readme.mjs           write the files
 //   node scripts/readme.mjs --check   fail if one of them is out of date
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { root, site } from './lib/site-node.mjs';
+import { cursorInstallUrl, fillTemplate } from './lib/template.mjs';
 
 const summary = JSON.parse(readFileSync(path.join(root, 'apps/web/src/demo-data/summary.json'), 'utf8'));
 const n = (x) => x.toLocaleString('en-US');
-// The "Add to Cursor" button. GitHub drops cursor:// links from a README, so it goes through Cursor's https address. The folder
-// is ~/Memigo (the server expands "~"); other folders and Windows are set up from the app's Connect screen.
-const cursorServer = JSON.stringify({ command: 'npx', args: ['-y', site.npmPackage, '--folder', '~/Memigo'] });
 const values = {
-  cursorInstallUrl: `https://cursor.com/install-mcp?name=memigo&config=${encodeURIComponent(Buffer.from(cursorServer).toString('base64'))}`,
+  cursorInstallUrl: cursorInstallUrl(site.npmPackage),
+  agents: site.agents,
+  otherAgents: site.otherAgents,
+  otherAgentsOr: site.otherAgentsOr,
   appUrl: site.appUrl,
   installUrl: site.installUrl,
   llmsInstallUrl: site.llmsInstallUrl,
@@ -42,11 +43,11 @@ const FILES = [
 ];
 
 const missing = new Set();
-const render = (templatePath) =>
-  readFileSync(path.join(root, templatePath), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, key) => {
-    if (!(key in values)) missing.add(`${templatePath}: ${key}`);
-    return values[key] ?? m;
-  });
+const render = (templatePath) => {
+  const filled = fillTemplate(readFileSync(path.join(root, templatePath), 'utf8'), values, site.testedAgents);
+  for (const key of filled.missing) missing.add(`${templatePath}: ${key}`);
+  return filled.text;
+};
 const outputs = FILES.map((f) => ({ ...f, out: render(f.template) }));
 if (missing.size) {
   console.error(`A template uses unknown placeholders: ${[...missing].join(', ')}`);

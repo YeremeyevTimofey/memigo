@@ -7,7 +7,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { launch, readFolder, REPO, serve, useFakeFolderPicker, writeFolder, type Site } from './harness';
 import { buildBaseWithAgent } from './mcp-base';
+import { agentsFor } from '../apps/web/src/app/lib/agents';
 
+const { AGENT_NAMES } = (await import('../scripts/lib/site.mjs')) as typeof import('../scripts/lib/site.d.mts');
 const { site: cfg } = (await import('../scripts/lib/site-node.mjs')) as { site: import('../scripts/lib/site.d.mts').Site };
 
 let site: Site;
@@ -20,6 +22,11 @@ afterAll(async () => {
   await browser?.close();
   await site?.close();
 });
+
+/** The agents on offer come from testedAgents in site.config.json. The tests of one agent run only when it is on the list. */
+const offered = agentsFor(cfg.testedAgents);
+const NAMES = offered.map((a) => a.name);
+const tested = (id: string) => cfg.testedAgents.includes(id);
 
 const summary = JSON.parse(readFileSync(path.join(REPO, 'apps/web/src/demo-data/summary.json'), 'utf8'));
 
@@ -77,11 +84,13 @@ const waitForSavedPath = (page: Page, text: string) =>
 const codeBlocks = (page: Page) => page.locator('pre[aria-label]').allInnerTexts();
 
 describe('Connect your agent works for more than Claude (the new positioning)', () => {
-  it('offers every agent, starting with Claude Desktop and its one-click download', { tags: ['critical'] }, async () => {
+  it('offers the tested agents and "Another agent", starting with Claude Desktop and its one-click download', { tags: ['critical'] }, async () => {
     const { context, page } = await freshApp();
     try {
       const names = await page.getByRole('radio').allInnerTexts();
-      expect(names).toEqual(['Claude Desktop', 'Claude Code', 'Cursor', 'Codex', 'VS Code (Copilot)', 'Gemini CLI', 'Windsurf', 'Another agent']);
+      expect(names).toEqual(NAMES);
+      expect(names[0]).toBe('Claude Desktop');
+      expect(names.at(-1)).toBe('Another agent');
       expect(await page.getByRole('radio', { name: 'Claude Desktop' }).getAttribute('aria-checked')).toBe('true');
       expect(await page.getByRole('link', { name: 'Download memigo.mcpb' }).getAttribute('href')).toBe(cfg.download.path);
       expect(await page.getByText('Run my Memigo onboarding interview').first().isVisible()).toBe(true);
@@ -93,7 +102,7 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
   it('every agent but Claude Desktop starts with one message to send, and the technical steps stay folded away', async () => {
     const { context, page } = await freshApp();
     try {
-      for (const name of ['Claude Code', 'Cursor', 'Codex', 'VS Code (Copilot)', 'Gemini CLI', 'Windsurf', 'Another agent']) {
+      for (const name of NAMES.slice(1)) {
         await page.getByRole('radio', { name, exact: true }).click();
         await page.getByText(/set Memigo up for you/).first().waitFor();
         const copy = page.getByRole('button', { name: /^Copy message/ });
@@ -114,7 +123,7 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
     }
   });
 
-  it('Cursor: asks for the path, then gives a working install link and the config for that exact folder', async () => {
+  it.runIf(tested('cursor'))('Cursor: asks for the path, then gives a working install link and the config for that exact folder', async () => {
     const { context, page } = await freshApp();
     try {
       await pickAgent(page, 'Cursor');
@@ -154,24 +163,33 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
     }
   });
 
-  it('every other agent gets a valid config; the VS Code link decodes to the same server', async () => {
+  it('every other agent gets a valid config, and "Another agent" says that we have not tried it', async () => {
     const { context, page } = await freshApp();
     try {
       await pickAgent(page, 'Claude Code');
       await setSystem(page, 'Linux');
       await page.getByLabel(/Full path of the folder/).fill('/home/sarah/Memigo');
       expect((await codeBlocks(page))[0]).toBe(`claude mcp add --transport stdio --scope user memigo -- npx -y ${cfg.npmPackage} --folder /home/sarah/Memigo`);
-      await pickAgent(page, 'VS Code (Copilot)');
-      const link = new URL((await page.getByRole('link', { name: 'Add Memigo to VS Code' }).getAttribute('href'))!.replace('vscode:mcp/install?', 'http://x/?q='));
-      expect(JSON.parse(link.searchParams.get('q')!)).toEqual({ name: 'memigo', type: 'stdio', command: 'npx', args: ['-y', cfg.npmPackage, '--folder', '/home/sarah/Memigo'] });
-      const vsBlocks = await codeBlocks(page);
-      expect(JSON.parse(vsBlocks.at(-1)!).servers.memigo.type).toBe('stdio');
-      await pickAgent(page, 'Gemini CLI');
-      expect(JSON.parse((await codeBlocks(page))[0]!).mcpServers.memigo).toMatchObject({ command: 'npx', timeout: 60000 });
-      expect(await page.getByText(/GEMINI\.md/).count()).toBeGreaterThan(0);
-      await pickAgent(page, 'Windsurf');
-      expect(JSON.parse((await codeBlocks(page))[0]!).mcpServers.memigo.args).toContain('/home/sarah/Memigo');
+      if (tested('vscode')) {
+        await pickAgent(page, 'VS Code (Copilot)');
+        const link = new URL((await page.getByRole('link', { name: 'Add Memigo to VS Code' }).getAttribute('href'))!.replace('vscode:mcp/install?', 'http://x/?q='));
+        expect(JSON.parse(link.searchParams.get('q')!)).toEqual({ name: 'memigo', type: 'stdio', command: 'npx', args: ['-y', cfg.npmPackage, '--folder', '/home/sarah/Memigo'] });
+        const vsBlocks = await codeBlocks(page);
+        expect(JSON.parse(vsBlocks.at(-1)!).servers.memigo.type).toBe('stdio');
+      }
+      if (tested('gemini')) {
+        await pickAgent(page, 'Gemini CLI');
+        expect(JSON.parse((await codeBlocks(page))[0]!).mcpServers.memigo).toMatchObject({ command: 'npx', timeout: 60000 });
+        expect(await page.getByText(/GEMINI\.md/).count()).toBeGreaterThan(0);
+      }
+      if (tested('windsurf')) {
+        await pickAgent(page, 'Windsurf');
+        expect(JSON.parse((await codeBlocks(page))[0]!).mcpServers.memigo.args).toContain('/home/sarah/Memigo');
+      }
+      await page.getByRole('radio', { name: 'Codex', exact: true }).click();
+      expect(await page.getByText(/We have tried Memigo with/).count()).toBe(0);
       await pickAgent(page, 'Another agent');
+      expect(await page.getByText(`We have tried Memigo with ${cfg.agents} only.`).count()).toBe(1);
       expect(JSON.parse((await codeBlocks(page))[0]!).mcpServers.memigo.command).toBe('npx');
       // a chat in a browser cannot be connected; the screen says so and points to the read-only copy
       expect(await page.getByText(/cannot run a local server, so it cannot save to Memigo/).count()).toBe(1);
@@ -199,7 +217,7 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
       await page.reload({ waitUntil: 'networkidle' });
       await page.getByRole('button', { name: /Continue with Memigo/ }).click();
       await page.getByRole('heading', { name: 'Connect your agent' }).waitFor();
-      await pickAgent(page, 'Cursor');
+      await pickAgent(page, 'Claude Code');
       expect(await page.getByLabel(/Full path of the folder/).inputValue()).toBe('/Users/sarah/Memigo');
     } finally {
       await context.close();
@@ -222,7 +240,7 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
   it('is accessible for every agent', async () => {
     const { context, page } = await freshApp();
     try {
-      for (const name of ['Claude Desktop', 'Claude Code', 'Cursor', 'Codex', 'VS Code (Copilot)', 'Gemini CLI', 'Windsurf', 'Another agent']) {
+      for (const name of NAMES) {
         await pickAgent(page, name);
         const input = page.getByLabel(/Full path of the folder/);
         if (await input.count()) {
@@ -249,7 +267,7 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
       await page.getByRole('button', { name: 'Refresh from the folder' }).click();
       await page.getByRole('button', { name: 'Connect an agent' }).click();
       await page.getByRole('dialog').getByRole('heading', { name: 'Connect your agent' }).waitFor();
-      await page.getByRole('dialog').getByRole('radio', { name: 'Cursor' }).click();
+      await page.getByRole('dialog').getByRole('radio', { name: 'Codex' }).click();
       expect(await page.getByRole('dialog').getByText('Enter the folder path above').count()).toBe(1);
     } finally {
       await context.close();
@@ -361,7 +379,7 @@ describe('Meet Sarah on the landing page', () => {
   });
 });
 
-describe('the install page covers every agent', () => {
+describe('the install page covers every tested agent', () => {
   it('Claude Desktop in three steps, and a section with the exact command for each other agent', async () => {
     const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
     await context.route(/plausible\.io/, (r) => r.abort());
@@ -381,8 +399,8 @@ describe('the install page covers every agent', () => {
     expect(await manual.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(false);
     await manual.locator('> summary').click();
     const agents = await page.locator('#other-agents details[id]').all();
-    expect(agents).toHaveLength(7);
-    for (const id of ['claude-code', 'cursor', 'codex', 'vscode', 'gemini', 'windsurf', 'other']) {
+    expect(agents).toHaveLength(offered.length - 1);
+    for (const { id } of offered.slice(1)) {
       const d = page.locator(`#${id}`);
       expect(await d.locator('pre').count(), id).toBeGreaterThan(0);
       expect(await d.textContent(), id).toContain(cfg.npmPackage);
@@ -406,10 +424,10 @@ describe('the install page covers every agent', () => {
     const page = await context.newPage();
     await page.goto(`${site.origin}/`, { waitUntil: 'networkidle' });
     const text = await page.locator('body').innerText();
-    expect(text).toContain('Made for AI agents that run MCP servers, such as Claude, Cursor, Codex, Gemini CLI and VS Code');
+    expect(text).toContain(`Works with ${cfg.agents}`);
     expect(text).not.toMatch(/Claude Desktop to connect your agent/);
     expect(text).toContain('Made for the agent you already use');
-    for (const agent of ['Cursor', 'Codex', 'Gemini CLI', 'Windsurf', 'VS Code (Copilot)']) expect(text, agent).toContain(agent);
+    for (const { id, name } of agentsFor(Object.keys(AGENT_NAMES)).filter((a) => a.id !== 'other')) expect(text.includes(name), name).toBe(tested(id));
     await context.close();
   });
 });

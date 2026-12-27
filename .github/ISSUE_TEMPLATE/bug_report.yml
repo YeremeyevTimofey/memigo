@@ -10,14 +10,14 @@ body:
     id: where
     attributes:
       label: Where did it happen?
-      options: [The app (memigo.org/app), The demo, Claude Desktop extension, "memigo-mcp via npx (Cursor, Codex, VS Code, Gemini CLI, Claude Code, other)", The website, Something else]
+      options: [The app (memigo.org/app), The demo, Claude Desktop extension, memigo-mcp started with npx (any other agent), The website, Something else]
     validations:
       required: true
   - type: input
     id: agent
     attributes:
       label: Which AI agent and version? (if relevant)
-      placeholder: Cursor 2.x, Codex CLI 0.x, Claude Desktop 1.x ...
+      placeholder: Claude Desktop 1.x, Claude Code 2.x, Codex CLI 0.x ...
   - type: input
     id: system
     attributes:

@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Non-technical office workers: account managers, HR, marketers, operators. They have an AI agent (Claude Desktop, Claude Code, Cursor, Codex, Gemini CLI and others) but do not use a terminal, write markdown, edit JSON or know what MCP is. A landing-page visitor is deciding whether to try Memigo; an app user is looking at their own work map, a process, their skills or the health of their folder.
+Non-technical office workers: account managers, HR, marketers, operators. They have an AI agent (Claude Desktop, Claude Code or Codex) but do not use a terminal, write markdown, edit JSON or know what MCP is. A landing-page visitor is deciding whether to try Memigo; an app user is looking at their own work map, a process, their skills or the health of their folder.
 
 ## Product Purpose
 
@@ -16,7 +16,7 @@ Memigo asks a person about their work through their own AI agent (four questions
 
 ## Positioning
 
-Everything stays on the person's disk: no servers, no accounts, no outgoing requests from the app or the server. Every change is shown as a diff before it is written. It works with any agent that can start a local MCP server, and browser chats get a read-only "Copy for any chat".
+Everything stays on the person's disk: no servers, no accounts, no outgoing requests from the app or the server. Every change is shown as a diff before it is written. It speaks MCP, an open standard, so no agent is locked in; we promise only the agents we have seen work (`testedAgents` in `site.config.json`). Browser chats get a read-only "Copy for any chat".
 
 ## Operating Context
 

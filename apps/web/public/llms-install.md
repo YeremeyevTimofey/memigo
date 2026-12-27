@@ -50,11 +50,7 @@ Where it goes, by client:
 |---|---|
 | Claude Code | `claude mcp add --transport stdio --scope user memigo -- npx -y memigo-mcp --folder "<FULL PATH OF THE MEMIGO FOLDER>"` |
 | Codex | `codex mcp add memigo -- npx -y memigo-mcp --folder "<FULL PATH OF THE MEMIGO FOLDER>"`, or `[mcp_servers.memigo]` in `~/.codex/config.toml` (add `startup_timeout_sec = 60`) |
-| Cursor | the entry above in `~/.cursor/mcp.json` |
-| VS Code (Copilot) | `.vscode/mcp.json` with `{"servers": {"memigo": {"type": "stdio", "command": "npx", "args": [...]}}}`, or `code --add-mcp` with the same JSON plus `"name": "memigo"` |
-| Gemini CLI | the entry above in `~/.gemini/settings.json` (add `"timeout": 60000`) |
-| Windsurf | the entry above in `~/.codeium/windsurf/mcp_config.json` |
-| Cline | the entry above, in Cline's MCP settings (MCP Servers → Configure MCP Servers) |
+| Another client | the entry above, in its own MCP settings. Memigo has not been tried with it: tell the person so, and make sure the check in step 4 passes |
 
 Claude Desktop does not need any of this: the person installs the extension instead (https://memigo.org/install).
 

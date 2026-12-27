@@ -27,8 +27,8 @@ How Memigo is built, why it is built that way, and what each claim of the produc
  │   └ DemoStore (in memory)     │net│     └──── NodeStore (the MCP server, stdio) │
  │ /download/memigo.mcpb ──redirect┼─┐ │                  ▲ started by the agent     │
  └───────────────────────────────┘ │ │                  │ MCP                      │
-                                   │ │   Claude Desktop · Claude Code · Cursor ·   │
- GitHub Releases: memigo.mcpb ◀──────┘ │   Codex · VS Code · Gemini CLI · Windsurf … │
+                                   │ │   Claude Desktop · Claude Code · Codex      │
+ GitHub Releases: memigo.mcpb ◀──────┘ │   (or another agent that runs MCP servers)  │
  npm: memigo-mcp (npx) ───────────────▶│                                             │
                                      └─────────────────────────────────────────────┘
 ```
@@ -59,7 +59,9 @@ Every edit is first a **plan** (the files that would change plus the audit entri
 
 ## Connecting agents
 
-Memigo does not depend on one vendor. Two things make a folder usable by an agent, and both are open conventions:
+Memigo does not depend on one vendor. Two things make a folder usable by an agent, and both are open conventions.
+
+**Which agents we promise.** Only the ones we have seen work: `testedAgents` in [`site.config.json`](../site.config.json). The site, the app's picker, the README, the npm page and `llms-install.md` take their names from that list. The tables below also describe Cursor, VS Code, Gemini CLI and Windsurf: their setup is written and its format is tested, but it stays hidden until someone has tried it in the real program. To add one: try it from the message to a finished interview, add its id to `testedAgents`, run `npm run readme`, `npm run verify` and `npm run screenshots` (the landing page has a picture of the picker). A rule in `scripts/check-rules.mjs` fails if a public text names an agent that is not on the list.
 
 **1. Reading the folder (any agent that opens it).**
 
@@ -71,14 +73,14 @@ Memigo does not depend on one vendor. Two things make a folder usable by an agen
 
 `AGENTS.md` has a read-only mode for agents that are not connected through MCP: they can read skills and processes, must not edit the base, and tell the user how to connect Memigo. `memigo_lint` notices when these instruction files are older than the app; `CLAUDE.md` and `GEMINI.md` are only created when missing, never overwritten (people add their own lines).
 
-**2. Saving to the folder (MCP).** One server, two ways to start it. The person never has to use a terminal: Claude Desktop installs a file; every other agent is given **one message** (`Set up Memigo for me. Follow the instructions at <site>/llms-install.md and ask me before you change anything.`) and does the setup itself: it checks Node (and offers to install it), finds the folder that has `.memigo/state.json` (or suggests a new one in Documents, and asks), adds the server to its own settings after showing what it will write, runs `--check`, and says what to do next. The instructions are a file generated from `docs/templates/llms-install.md.tmpl`, served by the site and carried in the repository for installers such as Cline; the technical steps stay available, folded away. The folder itself is set up by the agent through `memigo_init` (after asking), so the web app, which only works in Chrome and Edge, is optional.
+**2. Saving to the folder (MCP).** One server, two ways to start it. The person never has to use a terminal: Claude Desktop installs a file; every other agent is given **one message** (`Set up Memigo for me. Follow the instructions at <site>/llms-install.md and ask me before you change anything.`) and does the setup itself: it checks Node (and offers to install it), finds the folder that has `.memigo/state.json` (or suggests a new one in Documents, and asks), adds the server to its own settings after showing what it will write, runs `--check`, and says what to do next. The instructions are a file generated from `docs/templates/llms-install.md.tmpl`, served by the site and carried in the repository for agents that install servers for people; the technical steps stay available, folded away. The folder itself is set up by the agent through `memigo_init` (after asking), so the web app, which only works in Chrome and Edge, is optional.
 
 | Route | For | Notes |
 |---|---|---|
 | `memigo.mcpb` (MCP Bundle) | Claude Desktop | One click, carries its own runtime and the native SQLite binaries for macOS and Windows. Served from GitHub Releases, reached through `/download/memigo.mcpb` |
 | `npx -y memigo-mcp --folder <path>` | every other MCP client | Needs Node 22+. The first start downloads the package (about 15 MB); `--check` explains problems in plain words |
 
-The *Connect your agent* screen generates the exact command or config for the chosen agent and the person's folder path (browsers hide the path, so it is typed once). Formats, from each tool's documentation (checked October 2026):
+The *Connect your agent* screen generates the exact command or config for the chosen agent and the person's folder path (browsers hide the path, so it is typed once). Formats, from each tool's documentation (checked October 2026); only the tested agents are offered:
 
 | Agent | What the app generates |
 |---|---|

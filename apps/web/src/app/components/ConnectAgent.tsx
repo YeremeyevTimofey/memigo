@@ -1,9 +1,9 @@
 import { Download, ExternalLink } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context';
-import { AGENTS, checkFolder, connectFor, detectOs, type AgentId, type Block, type Os } from '../lib/agents';
+import { agentsFor, checkFolder, connectFor, detectOs, type AgentId, type Block, type Os } from '../lib/agents';
 import { cn } from '../lib/cn';
-import { AGENT_SETUP_MESSAGE, INTERVIEW_COMMAND, ISSUES_URL, MCPB_URL, NPM_PACKAGE, RELEASES_URL } from '../lib/links';
+import { AGENT_SETUP_MESSAGE, INTERVIEW_COMMAND, ISSUES_URL, MCPB_URL, NPM_PACKAGE, RELEASES_URL, site } from '../lib/links';
 import { recallFolderPath, rememberFolderPath } from '../store/folder';
 import { CodeBlock } from './CodeBlock';
 import { CopyField } from './CopyField';
@@ -13,6 +13,7 @@ import { Card } from './ui/card';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 
+const AGENTS = agentsFor(site.testedAgents);
 const OS_LABEL: Record<Os, string> = { mac: 'Mac', windows: 'Windows', linux: 'Linux' };
 const HOW_TO_COPY: Record<Os, string> = {
   mac: 'In Finder, click the folder once, then press ⌥⌘C (Option + Command + C) to copy its path. Paste it here.',
@@ -57,9 +58,9 @@ function BlockView({ block }: { block: Block }) {
 }
 
 /**
- * "Connect your agent": Memigo works with any AI agent that can run a local MCP server. Claude Desktop installs a
- * one-click bundle; every other agent starts the same server with npx, and this panel writes the exact command or
- * config for the chosen agent and the person's folder path.
+ * "Connect your agent": the agents we have tested, and "Another agent" for any other that can run a local MCP server.
+ * Claude Desktop installs a one-click bundle; every other agent starts the same server with npx, and this panel writes the
+ * exact command or config for the chosen agent and the person's folder path.
  */
 export function ConnectAgent({ className }: { className?: string }) {
   const { store } = useApp();
@@ -80,7 +81,7 @@ export function ConnectAgent({ className }: { className?: string }) {
     <Card className={className}>
       <h2 className="t-h3 mb-1">Connect your agent</h2>
       <p className="t-secondary mb-5">
-        Memigo works with any AI agent that can run a local MCP server: Claude, Cursor, Codex, VS Code, Gemini CLI and more. Pick yours; it takes a few minutes, once.
+        Memigo works with {site.agents}. Pick yours; it takes a few minutes, once.
       </p>
 
       <div role="radiogroup" aria-label="Your AI agent" className="mb-6 flex flex-wrap gap-2">
@@ -99,6 +100,9 @@ export function ConnectAgent({ className }: { className?: string }) {
       </div>
 
       {agent === 'claude-desktop' ? <p className="t-secondary mb-5">{info.blurb}</p> : null}
+      {agent === 'other' ? (
+        <p className="t-secondary mb-5">We have tried Memigo with {site.agents} only. Another agent that can run a local MCP server may work too: check that it can read your profile before you rely on it.</p>
+      ) : null}
 
       {agent === 'claude-desktop' ? (
         <ol className="mb-6 space-y-5">

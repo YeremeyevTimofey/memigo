@@ -5,6 +5,10 @@
 // Formats come from each tool's own documentation (checked October 2026): Claude Code `claude mcp add`, Cursor
 // mcp.json + install deeplink (base64 JSON), Codex config.toml + `codex mcp add`, VS Code mcp.json + `code --add-mcp`
 // + vscode:mcp/install (URL-encoded JSON), Gemini CLI settings.json, Windsurf mcp_config.json.
+//
+// People only see the agents that we have seen work ("testedAgents" in site.config.json) and "Another agent".
+
+import { AGENT_NAMES } from '../../../../../scripts/lib/site.mjs';
 
 export type Os = 'mac' | 'windows' | 'linux';
 
@@ -19,16 +23,19 @@ export interface AgentInfo {
   needsNode: boolean;
 }
 
-export const AGENTS: AgentInfo[] = [
-  { id: 'claude-desktop', name: 'Claude Desktop', blurb: 'One file, one click. Nothing else to install.', needsNode: false },
-  { id: 'claude-code', name: 'Claude Code', blurb: 'One command in your terminal.', needsNode: true },
-  { id: 'cursor', name: 'Cursor', blurb: 'A one-click link in the app, or a few lines in mcp.json.', needsNode: true },
-  { id: 'codex', name: 'Codex', blurb: 'One command, or a few lines in config.toml.', needsNode: true },
-  { id: 'vscode', name: 'VS Code (Copilot)', blurb: 'A one-click link in the app, or one command.', needsNode: true },
-  { id: 'gemini', name: 'Gemini CLI', blurb: 'A few lines in settings.json.', needsNode: true },
-  { id: 'windsurf', name: 'Windsurf', blurb: 'A few lines in mcp_config.json.', needsNode: true },
-  { id: 'other', name: 'Another agent', blurb: 'Any agent that can run a local MCP server.', needsNode: true },
+const ALL_AGENTS: AgentInfo[] = [
+  { id: 'claude-desktop', name: AGENT_NAMES['claude-desktop'], blurb: 'One file, one click. Nothing else to install.', needsNode: false },
+  { id: 'claude-code', name: AGENT_NAMES['claude-code'], blurb: 'One command in your terminal.', needsNode: true },
+  { id: 'cursor', name: AGENT_NAMES.cursor, blurb: 'A one-click link in the app, or a few lines in mcp.json.', needsNode: true },
+  { id: 'codex', name: AGENT_NAMES.codex, blurb: 'One command, or a few lines in config.toml.', needsNode: true },
+  { id: 'vscode', name: AGENT_NAMES.vscode, blurb: 'A one-click link in the app, or one command.', needsNode: true },
+  { id: 'gemini', name: AGENT_NAMES.gemini, blurb: 'A few lines in settings.json.', needsNode: true },
+  { id: 'windsurf', name: AGENT_NAMES.windsurf, blurb: 'A few lines in mcp_config.json.', needsNode: true },
+  { id: 'other', name: 'Another agent', blurb: 'Any agent that can run a local MCP server. We have not tried it.', needsNode: true },
 ];
+
+/** The agents to offer: the tested ones, and "Another agent" for everything else. */
+export const agentsFor = (tested: readonly string[]): AgentInfo[] => ALL_AGENTS.filter((a) => a.id === 'other' || tested.includes(a.id));
 
 export const SERVER_NAME = 'memigo';
 
@@ -228,7 +235,7 @@ export function connectFor(agent: AgentId, opts: { os: Os; npmPackage: string; f
         blocks: [
           { kind: 'file', title: 'Add this to your agent’s MCP configuration', file: 'mcp.json (the name differs between agents)', language: 'json', text: json(mcpServers), note: `Most agents use this shape. The server is started with: ${shellLine}. ${firstRun}` },
         ],
-        after: ['Any agent that can run a local (stdio) MCP server works. Agents that cannot can still read your folder: they follow AGENTS.md, in read-only mode.'],
+        after: ['An agent that can run a local (stdio) MCP server should work, but we have not tried yours. An agent that cannot may still read your folder by following AGENTS.md.'],
       };
   }
 }

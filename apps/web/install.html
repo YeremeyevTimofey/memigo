@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Connect Memigo to your AI agent — install guide</title>
-    <meta name="description" content="Connect your Memigo knowledge base to Claude Desktop in three steps, or to Claude Code, Cursor, Codex, VS Code, Gemini CLI, Windsurf and any MCP-capable agent with one command." />
+    <meta name="description" content="Connect your Memigo knowledge base to Claude Desktop in three steps, or to {{otherAgentsOr}} with one message." />
     <meta name="theme-color" content="#fafaf9" />
     <link rel="canonical" href="{{siteUrl}}/install" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -14,7 +14,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Memigo" />
     <meta property="og:title" content="Connect Memigo to your AI agent" />
-    <meta property="og:description" content="One click for Claude Desktop. One command for Claude Code, Cursor, Codex, VS Code, Gemini CLI and more." />
+    <meta property="og:description" content="One click for Claude Desktop. One message for {{otherAgentsOr}}." />
     <meta property="og:url" content="{{siteUrl}}/install" />
     <meta property="og:image" content="{{siteUrl}}/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -32,10 +32,10 @@
     <main class="gutter pb-14 pt-8 md:pb-24 md:pt-14">
       <div class="column">
         <h1 class="t-h1">Connect Memigo to your AI agent</h1>
-        <p class="mt-5">Memigo works with any AI agent that can run a local MCP server. You only do this once, and it takes a few minutes. You do not need anything else first: your agent sets up the folder for you.</p>
+        <p class="mt-5">Memigo works with {{agents}}. You only do this once, and it takes a few minutes. You do not need anything else first: your agent sets up the folder for you.</p>
         <p class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[15px]" aria-label="Jump to your agent">
           <a href="#claude-desktop" class="inline-flex min-h-11 items-center">Claude Desktop</a>
-          <a href="#other-agents" class="inline-flex min-h-11 items-center">Claude Code, Cursor, Codex, VS Code, Gemini CLI, Windsurf, others</a>
+          <a href="#other-agents" class="inline-flex min-h-11 items-center">{{otherAgents}}</a>
         </p>
 
         <section id="claude-desktop" class="mt-10" aria-labelledby="cd-h">
@@ -66,7 +66,7 @@
         </section>
 
         <section id="other-agents" class="mt-16" aria-labelledby="oa-h">
-          <h2 id="oa-h" class="t-h2">Claude Code, Cursor, Codex, VS Code, Gemini CLI, Windsurf and others</h2>
+          <h2 id="oa-h" class="t-h2">{{otherAgents}}</h2>
           <p class="mt-3">Your agent can set Memigo up for you. Open it and send it this message:</p>
           <div class="relative mt-4"><pre class="m-0 overflow-auto whitespace-pre-wrap break-words rounded-md border border-line bg-bg p-3 text-[15px] leading-6" tabindex="0" aria-label="Message for your agent" data-copy>{{agentSetupMessage}}</pre></div>
           <p class="mt-4 t-secondary">Your agent follows <a href="{{llmsInstallUrl}}">these instructions</a>: it finds your Memigo folder (or suggests a new one), adds Memigo to its settings and checks that it works. It asks before it changes anything, so you only say yes. Memigo runs on Node, a small free program; if it is missing, your agent offers to install it.</p>
@@ -77,7 +77,7 @@
               <div class="mt-4">
                 {{installAgents}}
               </div>
-              <p class="mt-6 t-secondary">Any other agent that can run a local (stdio) MCP server works the same way. A chat on a website or in an app (ChatGPT, the Gemini app or claude.ai) cannot run a local server, so it cannot save to Memigo. You can still give it a process or a skill: open it in <a href="/app">the Memigo app</a> and press <strong>Copy for any chat</strong>, then paste the text into the chat. Any agent that opens your folder can also read it by following <code>AGENTS.md</code>.</p>
+              <p class="mt-6 t-secondary">We have tried Memigo with {{agents}} only. Another agent that can run a local (stdio) MCP server is set up the same way and may work too. A chat on a website or in an app (ChatGPT, the Gemini app or claude.ai) cannot run a local server, so it cannot save to Memigo. You can still give it a process or a skill: open it in <a href="/app">the Memigo app</a> and press <strong>Copy for any chat</strong>, then paste the text into the chat. Any agent that opens your folder can also read it by following <code>AGENTS.md</code>.</p>
             </div>
           </details>
         </section>
