@@ -325,6 +325,80 @@ describe('remembering one entry (memigo_upsert_context)', () => {
   });
 });
 
+describe('one entry, however its name is spelled', () => {
+  const FILES = {
+    people: `# People
+
+- **Денис (Denis)** (colleague, runs the ads) — gets his tasks on Mondays.
+- **Marco Rossi** (colleague; aka M. Rossi) — needs briefs a day ahead.
+`,
+    entities: '# Entities\n\n- **«Маяк» (Mayak)** (client) — a coffee shop.\n',
+  };
+  const change = async (kind: 'people' | 'entities', input: { name: string; notes?: string; aliases?: string[]; remove?: boolean }, text: string = FILES[kind]) => {
+    const store = await freshBase();
+    await store.writeFile(CONTEXT_FILE[kind], text);
+    const result = await planUpsertContext(store, { kind, remove: false, ...input });
+    await applyPlan(store, result.plan);
+    return { action: result.action, entries: parseContextFile(kind, await store.readFile(CONTEXT_FILE[kind])) };
+  };
+
+  it('changes the line saved with a Latin alias when called by either spelling, and keeps the name as it was', async () => {
+    for (const name of ['Денис', 'денис', 'Denis', 'Денис (Denis)']) {
+      const { action, entries } = await change('people', { name, notes: 'Three tasks at most.' });
+      expect(action, name).toBe('updated');
+      expect(entries.map((e) => e.name.toLowerCase()), name).toEqual(['денис (denis)', 'marco rossi']);
+      expect(entries[0], name).toMatchObject({ label: 'colleague, runs the ads', notes: 'Three tasks at most.' });
+    }
+    const client = await change('entities', { name: 'Маяк', notes: 'Two coffee shops now.' });
+    expect(client.entries.map((e) => e.name)).toEqual(['«Маяк» (Mayak)']);
+  });
+
+  it('does not write an alias that the name already holds', async () => {
+    const { entries } = await change('people', { name: 'Денис', aliases: ['Denis', 'Дэн'] });
+    expect(entries[0]).toMatchObject({ name: 'Денис (Denis)', aliases: ['Дэн'] });
+  });
+
+  it('finds an entry by its alias, and takes the fuller name when the new one has both spellings', async () => {
+    expect((await change('people', { name: 'M. Rossi', notes: 'Prefers a call.' })).entries.map((e) => e.name)).toEqual(['Денис (Denis)', 'Marco Rossi']);
+    const plain = '# People\n\n- **Денис** (colleague) — runs the ads.\n';
+    expect((await change('people', { name: 'Денис (Denis)' }, plain)).entries.map((e) => e.name)).toEqual(['Денис (Denis)']);
+  });
+
+  it('removes the entry by either spelling', async () => {
+    const { action, entries } = await change('people', { name: 'Денис', remove: true });
+    expect(action).toBe('removed');
+    expect(entries.map((e) => e.name)).toEqual(['Marco Rossi']);
+  });
+
+  it('never overwrites somebody else: words in brackets that are not a spelling keep the entries apart', async () => {
+    for (const [stored, name] of [['Иван (дизайнер)', 'Иван'], ['Иван (HR)', 'Иван'], ['Иван (designer)', 'Иван'], ['Маяк (CRM)', 'Маяк'], ['Acme (old)', 'Acme'], ['Dana Okoye', 'Dana']] as const) {
+      const { action, entries } = await change('people', { name, notes: 'Somebody new.' }, `# People\n\n- **${stored}** (colleague) — was here first.\n`);
+      expect(action, stored).toBe('added');
+      expect(entries.map((e) => e.notes), stored).toEqual(['was here first.', 'Somebody new.']);
+    }
+  });
+
+  it('prefers the name written exactly so, and asks which one when several could be meant', async () => {
+    const both = '# People\n\n- **Денис (Denis)** (colleague) — runs the ads.\n- **Денис** (colleague) — a second line.\n';
+    expect((await change('people', { name: 'Денис', remove: true }, both)).entries.map((e) => e.name)).toEqual(['Денис (Denis)']);
+    const two = '# People\n\n- **Анна (Anna)** (colleague) — finance.\n- **Анна (Ann)** (client contact) — decides.\n';
+    await expect(change('people', { name: 'Анна', notes: 'On holiday.' }, two)).rejects.toThrow(/"Анна \(Anna\)", "Анна \(Ann\)".*exactly as it is written/);
+  });
+
+  it('a repeated interview does not add the same person or client in another spelling', async () => {
+    const store = await freshBase();
+    const first = { profile: { name: 'A' }, people: [{ name: 'Денис (Denis)', kind: 'colleague', notes: 'Runs the ads.' }], entities: [{ name: '«Маяк» (Mayak)', kind: 'client', notes: 'Coffee shop.' }], glossary: [{ term: 'CPL', meaning: 'cost per lead' }], complete: true };
+    await applyPlan(store, (await planSaveInterview(store, first as never, TODAY)).plan);
+    const again = { ...first, people: [{ name: 'Денис', kind: 'colleague', notes: 'Ads.' }, { name: 'Марина', kind: 'accountant', notes: 'Sends invoices.' }], entities: [{ name: 'Маяк', kind: 'client', notes: 'Coffee.' }], glossary: [{ term: 'cpl', meaning: 'x' }, { term: 'ROAS', meaning: 'return on ad spend' }] };
+    await applyPlan(store, (await planSaveInterview(store, again as never, TODAY)).plan);
+    const { entries } = await loadContext(store);
+    const names = (kind: string) => entries.filter((e) => e.kind === kind).map((e) => e.name);
+    expect(names('people')).toEqual(['Денис (Denis)', 'Марина']);
+    expect(names('entities')).toEqual(['«Маяк» (Mayak)']);
+    expect(names('glossary')).toEqual(['CPL', 'ROAS']);
+  });
+});
+
 describe('the interview saves people, goals and metrics', () => {
   const input = {
     profile: { name: 'Sarah Chen', role: 'Account manager' },

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { AUTOMATIONS, FILE, FREQUENCIES, SKILL_OFFER_PERCENT, STEP_AUTOS } from './constants';
-import { CONTEXT_FILE, contextFileMd, contextLines, ContextEntryInput, type ContextKind } from './context';
+import { CONTEXT_FILE, contextFileMd, contextLines, ContextEntryInput, isSameEntry, parseContextFile, parseContextLine, type ContextKind } from './context';
 import { DEFAULT_INTERVIEW, defaultInterviewJson, parseInterview } from './interview';
 import { loadProcess, loadState } from './kb';
 import { newPlan, mergePlans, readOrNull, stage, type Plan } from './plan';
@@ -76,13 +76,14 @@ export interface SavedProcess {
   steps: number;
 }
 
-const ITEM = /^- \*\*(.+?)\*\*/;
-
-/** Adds items to a glossary/entities file without losing anything the user wrote there. */
-function mergeList(existing: string | null, template: string, items: string[], keyOf: (line: string) => string, render: () => string): string {
+/** Adds entries to a context file without losing anything the user wrote there. An entry that is there under another spelling is not added again. */
+function mergeList(kind: ContextKind, existing: string | null, template: string, items: string[], render: () => string): string {
   if (existing === null || existing === template) return render();
-  const have = new Set(existing.split('\n').map((l) => ITEM.exec(l)?.[1]?.toLowerCase()).filter(Boolean));
-  const fresh = items.filter((line) => !have.has(keyOf(line).toLowerCase()));
+  const have = parseContextFile(kind, existing);
+  const fresh = items.filter((line) => {
+    const name = parseContextLine(kind, line)?.name;
+    return name === undefined || !have.some((entry) => isSameEntry(entry, name));
+  });
   if (fresh.length === 0) return existing;
   const base = existing.replace(/\n*_Not filled in yet\._\n*/g, '\n').trimEnd();
   return `${base}\n${fresh.join('\n')}\n`;
@@ -254,12 +255,12 @@ export async function planSaveInterview(
   const glossaryPlan = newPlan();
   if (input.glossary.length) {
     const lines = input.glossary.map((g) => `- **${g.term.trim()}** — ${g.meaning.trim().replace(/\s+/g, ' ')}`);
-    const next = mergeList(await readOrNull(store, FILE.glossary), GLOSSARY_TEMPLATE, lines, (l) => ITEM.exec(l)?.[1] ?? l, () => glossaryMd(input.glossary));
+    const next = mergeList('glossary', await readOrNull(store, FILE.glossary), GLOSSARY_TEMPLATE, lines, () => glossaryMd(input.glossary));
     await stage(glossaryPlan, store, FILE.glossary, next, 'Add glossary terms');
   }
   if (input.entities.length) {
     const lines = input.entities.map((e) => `- **${e.name.trim()}** (${e.kind.trim() || 'other'}) — ${e.notes.trim().replace(/\s+/g, ' ')}`);
-    const next = mergeList(await readOrNull(store, FILE.entities), ENTITIES_TEMPLATE, lines, (l) => ITEM.exec(l)?.[1] ?? l, () => entitiesMd(input.entities));
+    const next = mergeList('entities', await readOrNull(store, FILE.entities), ENTITIES_TEMPLATE, lines, () => entitiesMd(input.entities));
     await stage(glossaryPlan, store, FILE.entities, next, 'Add clients, projects and systems');
   }
   // People, goals and metrics: one line each in their own file, which is created by the first entry
@@ -267,7 +268,7 @@ export async function planSaveInterview(
   const stageContext = async (kind: ContextKind, items: ContextEntryInput[], reason: string) => {
     if (items.length === 0) return;
     const lines = contextLines(kind, items);
-    const next = mergeList(await readOrNull(store, CONTEXT_FILE[kind]), '', lines, (l) => ITEM.exec(l)?.[1] ?? l, () => contextFileMd(kind, lines));
+    const next = mergeList(kind, await readOrNull(store, CONTEXT_FILE[kind]), '', lines, () => contextFileMd(kind, lines));
     await stage(contextPlan, store, CONTEXT_FILE[kind], next, reason);
   };
   await stageContext('people', input.people, 'Add the people around the user');

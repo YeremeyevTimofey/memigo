@@ -270,13 +270,34 @@ export function contextFileMd(kind: ContextKind, lines: string[]): string {
 export function contextLine(kind: ContextKind, input: { name: string; label?: string; notes?: string; aliases?: string[] }): string {
   const name = clean(input.name);
   const label = cleanLabel(input.label ?? '') || (kind === 'glossary' ? '' : CONTEXT_LABEL[kind].default);
-  const aliases = (input.aliases ?? []).map(clean).filter((a) => a.length >= 2 && a.toLowerCase() !== name.toLowerCase());
+  const spelled = nameKeys(name);
+  const aliases = (input.aliases ?? []).map(clean).filter((a) => a.length >= 2 && !spelled.has(bareKey(a)));
   const inside = [label, aliases.length ? `aka ${aliases.join(', ')}` : ''].filter(Boolean).join('; ');
   const notes = clean(input.notes ?? '');
   return `- **${name}**${inside ? ` (${inside})` : ''}${notes ? ` — ${notes}` : ''}`;
 }
 
 const keyOf = (name: string) => clean(name).toLowerCase();
+
+/** The same without quotation marks: «Маяк» and Маяк are one client. */
+const bareKey = (name: string) => keyOf(name.replace(/[«»„“”"]/g, ' '));
+
+/**
+ * The spellings that are surely one name, as keys. Stricter than `spellings`, because a wrong guess here overwrites a line:
+ * "Денис (Denis)" is the same person as "Денис", but "Иван (HR)", "Иван (designer)" and "Acme (old)" may stand next to a plain
+ * "Иван" or "Acme". So the brackets must hold a name in another alphabet: a capital first, and not an abbreviation.
+ */
+function nameKeys(name: string): Set<string> {
+  const [full = name, outside = name, ...inside] = spellings(name);
+  const twins = inside.map((s) => s.replace(/[«»„“”"]/g, '').trim()).filter((s) => /^\p{Lu}/u.test(s) && (s !== s.toUpperCase() || outside === outside.toUpperCase()));
+  return new Set((twins.length ? [full, outside, ...twins] : [name]).map(bareKey).filter(Boolean));
+}
+
+/** True when `name` calls this very entry: by its name in either spelling, or by one of its aliases. */
+export function isSameEntry(entry: ContextEntry, name: string): boolean {
+  const wanted = nameKeys(name);
+  return [...nameKeys(entry.name), ...entry.aliases.map(bareKey)].some((k) => wanted.has(k));
+}
 
 export interface ContextUpsertResult {
   plan: Plan;
@@ -309,10 +330,19 @@ export async function planUpsertContext(store: KbStore, rawInput: ContextUpsertI
   const budget = CONTEXT_WORD_BUDGET[input.kind];
   const existing = await readOrNull(store, file);
   const lines = (existing ?? contextFileMd(input.kind, [])).replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
-  const at = lines.findIndex((l) => {
-    const e = parseContextLine(input.kind, l);
-    return e !== null && keyOf(e.name) === keyOf(input.name);
+  const known = lines.flatMap((line, index) => {
+    const entry = parseContextLine(input.kind, line);
+    return entry ? [{ entry, index }] : [];
   });
+  // The name exactly as written comes first; another spelling of it counts only when it can mean one entry.
+  const exact = known.find((k) => keyOf(k.entry.name) === keyOf(input.name));
+  const similar = exact ? [] : known.filter((k) => isSameEntry(k.entry, input.name));
+  if (similar.length > 1) {
+    throw new MemigoError(
+      `More than one entry in ${file} can be called "${clean(input.name)}": ${similar.map((k) => `"${k.entry.name}"`).join(', ')}. Nothing was changed. Give the name exactly as it is written there.`,
+    );
+  }
+  const at = (exact ?? similar[0])?.index ?? -1;
   const plan = newPlan();
 
   if (input.remove) {
@@ -324,8 +354,10 @@ export async function planUpsertContext(store: KbStore, rawInput: ContextUpsertI
 
   // Changing one thing (the notes, say) keeps the rest of the entry as it was.
   const previous = at >= 0 ? parseContextLine(input.kind, lines[at]!) : null;
+  // Called by another spelling, the entry keeps its own name, unless the new one says more: "Денис (Denis)" for "Денис".
+  const keepName = !exact && previous !== null && nameKeys(input.name).size <= nameKeys(previous.name).size;
   const line = contextLine(input.kind, {
-    name: input.name,
+    name: keepName ? previous.name : input.name,
     label: input.label ?? previous?.label,
     notes: input.notes ?? previous?.notes,
     aliases: input.aliases ?? previous?.aliases,
