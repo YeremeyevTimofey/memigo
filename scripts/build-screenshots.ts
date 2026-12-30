@@ -4,8 +4,9 @@ import { chromium, type Page } from 'playwright';
 import { preview } from 'vite';
 import { COLORS, PUBLIC, REPO } from './assets/brand';
 
-// Screenshots for the landing page (4) and the install guide (3). Two of the product shots are the real app in demo
+// Pictures for the README (step 2) and the install guide (3). Two of the four product shots are the real app in demo
 // mode; the agent chat, the folder listing and the three Claude Desktop steps are drawn illustrations (labelled as such in the alt text).
+// The landing page draws its example itself (src/landing/example.ts) and uses none of these.
 // Run `npm run build && npm run screenshots`.
 const web = path.join(REPO, 'apps/web');
 const server = await preview({ root: web, configFile: path.join(web, 'vite.config.ts'), preview: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
@@ -15,7 +16,7 @@ const shots = path.join(PUBLIC, 'shots');
 const browser = await chromium.launch();
 
 const fill = (html: string, extra: Record<string, string> = {}) =>
-  Object.entries({ __FONT__: font, __BG__: COLORS.bg, __TEXT__: COLORS.text, __MUTED__: COLORS.muted, __ACCENT__: COLORS.accentInk, __LIME__: COLORS.accent, __ON_ACCENT__: COLORS.onAccent, __SOFT__: COLORS.accentSoft, ...extra }).reduce((h, [k, v]) => h.replaceAll(k, v), html);
+  Object.entries({ __FONT__: font, __BG__: COLORS.bg, __SURFACE__: COLORS.surface, __BORDER__: COLORS.border, __TEXT__: COLORS.text, __MUTED__: COLORS.muted, __LINK__: COLORS.link, __GOLD__: COLORS.accent, __ON_GOLD__: COLORS.onAccent, __CREAM__: COLORS.cream, ...extra }).reduce((h, [k, v]) => h.replaceAll(k, v), html);
 
 async function app(name: string, url: string, prepare?: (page: Page) => Promise<void>) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 1 });
@@ -52,7 +53,7 @@ await app('step-2-processes.png', '/app?demo=1');
     ['  skills/numbers-checker/SKILL.md', 'made when you asked'],
     ['  AGENTS.md', 'what your agent follows'],
   ]
-    .map(([name, note]) => `<div style="display:flex;gap:24px"><span style="min-width:540px">${name}</span><span style="color:#6b6f66;font-family:inherit">${note}</span></div>`)
+    .map(([name, note]) => `<div style="display:flex;gap:24px"><span style="min-width:540px">${name}</span><span style="color:var(--muted);font-family:inherit">${note}</span></div>`)
     .join('');
   await mock(
     'step-3-folder.png',

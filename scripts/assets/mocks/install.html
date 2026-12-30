@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <style>
   @font-face{font-family:'Geist';src:url(__FONT__) format('woff2');font-weight:100 900}
-  :root{--bg:__BG__;--surface:#fff;--text:__TEXT__;--muted:__MUTED__;--border:#e4e4e7;--accent:__ACCENT__;--soft:__SOFT__;--lime:__LIME__;--on-lime:__ON_ACCENT__}
+  :root{--bg:__BG__;--surface:__SURFACE__;--text:__TEXT__;--muted:__MUTED__;--border:__BORDER__;--link:__LINK__;--gold:__GOLD__;--on-gold:__ON_GOLD__;--cream:__CREAM__}
   *{box-sizing:border-box}
   body{margin:0;width:1200px;height:800px;background:var(--bg);font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:var(--text);display:flex;align-items:center;justify-content:center}
   .win{width:980px;height:640px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;position:relative}
@@ -11,18 +11,18 @@
   .body{flex:1;display:flex}
   .side{width:220px;border-right:1px solid var(--border);padding:20px 14px;font-size:16px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
   .side div{padding:10px 12px;border-radius:10px}
-  .side .on{background:var(--soft);color:var(--accent);font-weight:500}
+  .side .on{background:var(--cream);color:var(--text);font-weight:500}
   .main{flex:1;padding:32px 40px}
   h1{font-size:28px;margin:0 0 6px;font-weight:600;letter-spacing:-.025em}
   p{margin:0;color:var(--muted);font-size:17px;line-height:1.5}
-  .btn{display:inline-block;height:44px;line-height:44px;padding:0 20px;border-radius:10px;background:var(--lime);color:var(--on-lime);font-weight:500;font-size:17px}
-  .file{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:8px;padding:14px 18px;background:var(--surface);font-size:17px;font-weight:500}
-  .doc{width:28px;height:34px;border:2px solid var(--accent);border-radius:4px}
+  .btn{display:inline-block;height:44px;line-height:44px;padding:0 20px;border-radius:10px;border:1.5px solid var(--text);background:var(--gold);color:var(--on-gold);font-weight:550;font-size:17px;box-shadow:0 1px 2px rgb(38 38 36/.2),0 4px 10px -3px rgb(38 38 36/.32)}
+  .file{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:8px;padding:14px 18px;background:var(--bg);font-size:17px;font-weight:500}
+  .doc{width:28px;height:34px;border:2px solid var(--link);border-radius:4px}
   .drop{margin-top:28px;border:2px dashed var(--border);border-radius:10px;height:230px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px}
-  .field{margin-top:22px;border:1px solid var(--border);border-radius:6px;height:48px;display:flex;align-items:center;padding:0 14px;font-size:17px;gap:10px}
-  .folder{width:22px;height:16px;border:2px solid var(--accent);border-radius:3px}
+  .field{margin-top:22px;border:1px solid var(--border);border-radius:6px;height:48px;display:flex;align-items:center;padding:0 14px;background:var(--bg);font-size:17px;gap:10px}
+  .folder{width:22px;height:16px;border:2px solid var(--link);border-radius:3px}
   .row{display:flex;gap:12px;margin-top:22px;align-items:center}
-  .tag{font-size:13px;padding:3px 8px;border-radius:6px;background:var(--soft);color:var(--accent);font-weight:500}
+  .tag{font-size:13px;padding:3px 8px;border-radius:6px;background:var(--cream);color:var(--text);font-weight:500}
 </style>
 <body><div class="win">
   <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:12px">__TITLE__</span></div>
