@@ -15,29 +15,38 @@ function token(name: string): string {
 
 export const COLORS = {
   bg: token('bg'),
-  accent: token('accent'),
-  accentInk: token('accent-ink'),
-  accentSoft: token('accent-soft'),
-  onAccent: token('on-accent'),
+  surface: token('surface'),
+  quiet: token('quiet'),
   text: token('text'),
   muted: token('text-muted'),
+  border: token('border'),
+  accent: token('accent'),
+  accentHover: token('accent-hover'),
+  onAccent: token('on-accent'),
+  cream: token('cream'),
+  link: token('link'),
+  ink: token('ink'),
+  inkRaised: token('ink-raised'),
+  inkLine: token('ink-line'),
+  onInk: token('on-ink'),
 };
 
 /**
- * The mark (DESIGN.md, Shapes): a lime bookmark with a face, the friend who remembers how you work.
- * Flat fills on a 24px grid, no gradients or filters. Logo.tsx, index.html and install.html draw the same
+ * The mark (DESIGN.md, Logo): a gold bookmark with a face, the friend who remembers how you work.
+ * Flat fills on a 24px grid. On a light ground it has a thin ink outline, on a dark one it has none. Logo.tsx, index.html and install.html draw the same
  * paths inline; apps/web/test/design.test.ts checks that they match.
  */
 export const MARK = {
   body: 'M7 2h10a3 3 0 0 1 3 3v15.6c0 1.1-1.2 1.7-2.1 1.1L12 17.6l-5.9 4.1C5.2 22.3 4 21.7 4 20.6V5a3 3 0 0 1 3-3z',
-  eyes: 'M7.6 8.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM13.6 8.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z',
-  smile: 'M8.348 12.246A4.764 4.764 0 0 0 15.652 12.246A.85.85 0 0 0 14.349 11.154A3.064 3.064 0 0 1 9.651 11.154A.85.85 0 0 0 8.348 12.246z',
+  eyes: 'M7.7 8.2a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM13.7 8.2a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z',
+  smile: 'M8.54 12.085A4.514 4.514 0 0 0 15.46 12.085A.6.6 0 0 0 14.54 11.315A3.314 3.314 0 0 1 9.46 11.315A.6.6 0 0 0 8.54 12.085z',
 };
 
-export const markPaths = (): string =>
-  `<path fill="${COLORS.accent}" d="${MARK.body}"/><path fill="${COLORS.text}" d="${MARK.eyes}${MARK.smile}"/>`;
+/** Gold with an ink face. `outline` is for a light ground; the same width as .mark-body in brand.css. */
+export const markPaths = (outline = false): string =>
+  `<path fill="${COLORS.accent}"${outline ? ` stroke="${COLORS.ink}" stroke-width="0.9" stroke-linejoin="round"` : ''} d="${MARK.body}"/><path fill="${COLORS.onAccent}" d="${MARK.eyes}${MARK.smile}"/>`;
 
-export const logoSvg = (): string => `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">${markPaths()}</svg>\n`;
+export const logoSvg = (): string => `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">${markPaths(true)}</svg>\n`;
 
 /** The mark on an ink tile. */
 export const tileSvg = (): string =>

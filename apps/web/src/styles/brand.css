@@ -1,0 +1,181 @@
+/*
+ * What the site and the app share (DESIGN.md), so a thing looks and means the same everywhere: the dark panel, the
+ * logo, who does a step, the folder.
+ */
+
+/* A dark panel on the gray ground. Everything inside keeps using the same names, turned over. */
+.panel {
+  --surface: var(--ink);
+  --quiet: var(--ink-line);
+  --text: var(--on-ink);
+  --text-muted: var(--on-ink-muted);
+  --border: var(--ink-line);
+  --border-control: var(--ink-control);
+  --accent-hover: var(--ink-accent-hover);
+  --accent-soft: var(--ink-soft);
+  --accent-ink: var(--accent);
+  --link: var(--mint);
+  --edge: transparent;
+  --edge-line: var(--ink-control);
+  --lift: 0 0 transparent;
+  --lift-down: 0 0 transparent;
+  --lift-logo: none;
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* The logo. It blinks when it is pointed at or reached by keyboard. */
+.mark {
+  flex: none;
+  overflow: visible;
+  filter: var(--lift-logo);
+}
+.mark-body {
+  fill: var(--accent);
+  stroke: var(--edge);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.mark-eyes,
+.mark-smile {
+  fill: var(--on-accent);
+}
+.mark-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.brand, .side-brand, .wordmark):hover .mark-eyes,
+  :is(.brand, .side-brand):focus-visible .mark-eyes {
+    animation: wink 240ms ease-in-out;
+  }
+}
+@keyframes wink {
+  50% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Who does a step: its number, and a pill with the words. Gold is the agent, a gold outline is the agent helping, quiet gray is the person. */
+.num {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 30px;
+  padding: 0.125rem 0.75rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.auto .pill {
+  border-color: var(--edge);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.partial .pill {
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
+}
+.manual .pill {
+  background: var(--quiet);
+  color: var(--text);
+}
+.unsure .pill {
+  border: 1.5px dashed var(--border-control);
+  color: var(--text-muted);
+}
+
+/* The track: the steps of one process in a row of a list. The shape says it too: full, an outline, a thin line. */
+.track {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  width: 132px;
+  height: 18px;
+}
+.track i {
+  flex: 0 1 24px;
+  min-width: 7px;
+  height: 18px;
+  border: 1.5px solid var(--text);
+  border-radius: 5px;
+}
+.track .auto {
+  background: var(--accent);
+}
+.track .partial {
+  border: 2px solid var(--accent-ink);
+}
+.track .manual {
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--border-control);
+}
+.track .unsure {
+  border-style: dashed;
+}
+
+/* The folder as plain files */
+.tree {
+  padding: 2rem 2.25rem;
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-folder);
+  font: 500 0.9375rem/1.4 var(--f-mono);
+}
+.tree svg {
+  flex: none;
+  color: var(--mint);
+}
+.tree p,
+.tree li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  padding-block: 0.4375rem;
+}
+.tree ul {
+  flex-basis: 100%;
+  padding-left: 1.75rem;
+}
+.tree em {
+  color: var(--text-muted);
+  font: 400 0.9375rem/1.4 var(--f-sans);
+}
+.tree .hot {
+  position: relative;
+  margin-left: -0.5rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+}
+.tree .hot,
+.tree .hot em,
+.tree .hot svg {
+  color: var(--on-accent);
+}
+@media (max-width: 640px) {
+  .tree {
+    padding: 1.25rem;
+    font-size: 0.875rem;
+  }
+  .tree p,
+  .tree li {
+    column-gap: 0.5rem;
+  }
+  .tree ul {
+    padding-left: 1rem;
+  }
+  .tree em {
+    font-size: 0.875rem;
+  }
+}

@@ -41,7 +41,7 @@ How to reproduce everything below: `npm run verify`.
 | 29 | `memigo_lint` reports all ten checks, in plain words (the app has no Health screen any more) | ✅ | server test “lint through the tool”; core `lint.test` |
 | 30 | The before / after figure is a concrete percentage in the tool's report | ✅ | server test (the tokens line of the report); the landing page and the app no longer quote it |
 | 31 | The change log restores the last write | ✅ | `e2e/app` “edits a section… and restores it” (also “Undo the last change”) |
-| 32 | `/` opens in Chrome, Firefox and Safari, phone included; < 100 KB without images, font included | ✅ | `e2e/site`: measured response bytes of the non-image files (≈ 70 KB with the 35 KB font), no sideways scroll at 375 px in three engines. Real Safari on a real iPhone: 🟡 (WebKit engine and iPhone profile only) |
+| 32 | `/` opens in Chrome, Firefox and Safari, phone included; < 100 KB without images, font included | ✅ | `e2e/site`: measured response bytes of the non-image files (≈ 82 KB with the 29 KB font), no sideways scroll at 375 px in three engines. Real Safari on a real iPhone: 🟡 (WebKit engine and iPhone profile only) |
 | 33 | `/` makes no external request except the analytics script; the font is served from our domain | ✅ | `e2e/site` records every request: only `plausible.io` |
 | 34 | In Firefox “Start with my folder” is disabled with the reason; the demo button works | ✅ | `e2e/site` in real Firefox |
 | 35 | `/app?demo=1` opens in Safari and on a phone with three skills, the “Example” label and the Start button | ✅ / 🟡 | `e2e/site` in WebKit, an iPhone profile, Firefox, Chromium. Real devices not used |
@@ -57,7 +57,7 @@ How to reproduce everything below: `npm run verify`.
 
 ## Added in the multi-agent round
 
-Not in the original 42 criteria: they back the change from “Claude only” to “any MCP-capable agent”, the direct download, and the Sarah section.
+Not in the original 42 criteria: they back the change from “Claude only” to “any MCP-capable agent”, the direct download, and the example on the landing page.
 
 | Claim | Status | Evidence |
 |---|---|---|
@@ -68,7 +68,7 @@ Not in the original 42 criteria: they back the change from “Claude only” to 
 | Memigo works in the real agents it names | ✅ / 🟡 | Claude Code and Codex were taken through the whole path by hand in December 2026 (connect, set up a folder, interview, report). 🟡 Cursor, VS Code, Gemini CLI and Windsurf were **not run**: their configs follow each tool's documentation and are hidden from the site and the app |
 | The download is one click and does not leave the page | ✅ / 🟡 | `e2e/agents`: our address answers 302 to GitHub's `releases/latest/download/memigo.mcpb` (and `_redirects` says the same); a click on the install page and in the app starts a download of `memigo.mcpb` and the page does not change, through a two-hop redirect to an attachment. **GitHub's own behaviour is documented, not exercised: no release exists yet** |
 | Skills reach every agent's folder; instructions are current | ✅ | core `agents.test`, `e2e/agents`: both skill folders written, repaired and cleaned; user folders untouched; outdated `AGENTS.md` flagged and fixed with a preview; `GEMINI.md` created only when missing; agents cannot write these paths through a note |
-| The Sarah section tells the truth | ✅ | `e2e/agents`: every number, correction, skill and link is compared with `summary.json`, which a test regenerates from the sample base |
+| The example on the landing page tells the truth | ✅ | `apps/web/test/example` and `e2e/agents`: who does each step, the share, the runs, every correction, the examples and the skills are compared with `summary.json`, which a test regenerates from the sample base; words that no longer fit it stop the build |
 | No address is typed outside `site.config.json`; README matches its template | ✅ | `check:rules` (also mutation-tested: injecting a violation turns the rule red) |
 
 ## Added in the "Copy for any chat" round

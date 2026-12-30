@@ -60,14 +60,21 @@ writeFileSync(
 await tile(180, 112, 'apple-touch-icon.png');
 await tile(512, 320, 'icon-512.png');
 
-// Open Graph image: mark 112px, "Memigo" 72px, tagline 34px in the muted colour with the lime highlight. No screenshots, no people.
+// Open Graph image: the first screen of the site in short. The name and the tagline on gray, and the dark window with
+// three steps of the example over the lower edge. No screenshots, no people.
 await page.setViewportSize({ width: 1200, height: 630 });
+const step = (text: string, who: string, look: string) => `<div><p>${text}</p><span style="${look}">${who}</span></div>`;
 await page.setContent(`<style>${fontFace}
-  body{margin:0;width:1200px;height:630px;background:${COLORS.bg};display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Geist';-webkit-font-smoothing:antialiased;color:${COLORS.text}}
-  .name{font-size:72px;font-weight:600;letter-spacing:-0.03em;margin-top:28px;line-height:1.1}
-  .tag{font-size:34px;font-weight:400;color:${COLORS.muted};margin-top:16px}
-  .hl{color:${COLORS.text};background:linear-gradient(${COLORS.accent},${COLORS.accent}) no-repeat 0 92%/100% 0.38em}
-</style><body>${mark(112)}<div class="name">Memigo</div><div class="tag">Your AI remembers <span class="hl">how you work</span></div></body>`);
+  body{margin:0;box-sizing:border-box;width:1200px;height:630px;padding:60px 72px 0;background:${COLORS.bg};display:flex;flex-direction:column;justify-content:space-between;font-family:'Geist';-webkit-font-smoothing:antialiased;color:${COLORS.text};font-weight:650}
+  .name{display:flex;align-items:center;gap:18px;font-size:52px;letter-spacing:-0.025em;line-height:1}
+  .name svg{margin-left:-12px;overflow:visible}
+  .tag{font-size:116px;letter-spacing:-0.045em;line-height:1}
+  .window{display:grid;grid-template-columns:repeat(3,1fr);border-radius:28px 28px 0 0;background:${COLORS.inkRaised};color:${COLORS.onInk};font-weight:450;font-size:27px;line-height:1.2}
+  .window div{padding:26px 32px 30px;border-left:1px solid ${COLORS.inkLine}}
+  .window div:first-child{border:0}
+  p{margin:0 0 18px}
+  span{display:inline-block;padding:7px 20px 8px;border:2.5px solid transparent;border-radius:99px;font-size:25px;font-weight:550}
+</style><body><div class="name"><svg width="76" height="76" viewBox="0 0 24 24">${markPaths(true)}</svg>Memigo</div><div class="tag">Your AI remembers<br>how you work</div><div class="window">${step('Pull the numbers', 'Agent helps', `border-color:${COLORS.accent};color:${COLORS.accent}`)}${step('Read my notes', 'You do it', `background:${COLORS.inkLine}`)}${step('Write the report', 'Agent does it', `background:${COLORS.accent};color:${COLORS.onAccent}`)}</div></body>`);
 await page.evaluate(() => document.fonts.ready);
 writeFileSync(path.join(PUBLIC, 'og.png'), await page.screenshot({ type: 'png' }));
 await browser.close();

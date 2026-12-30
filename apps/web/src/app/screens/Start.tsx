@@ -1,10 +1,12 @@
 import { applyPlan, DIR, isKnowledgeBase, LEGACY, migrateBase, needsMigration, planScaffold, todayIso, type KbStore } from '@memigo/core';
 import { FolderOpen } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { FolderPicture } from '../components/FolderPicture';
 import { Wordmark } from '../components/Logo';
 import { SiteFooter } from '../components/SiteFooter';
 import { Button } from '../components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
+import { Notice } from '../components/ui/notice';
 import { site } from '../lib/links';
 import { FsStore } from '../store/FsStore';
 import { describePickerError, folderAccess, forgetFolder, pickFolder, recallFolder, rememberFolder, requestFolderAccess, withinTime, type Folder } from '../store/folder';
@@ -78,45 +80,46 @@ export function StartScreen({ onOpen }: { onOpen: (store: KbStore) => void }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <main className="gutter flex flex-1 flex-col py-6">
-        <Wordmark className="mx-auto mb-10 w-full max-w-[var(--wide)] md:mb-16" />
-        <div className="measure appear flex-1">
-          <h1 className="t-h1 mb-4">Choose a folder for your knowledge base</h1>
-          <p className="mb-3">
-            Memigo keeps what your AI assistant needs to know about your work in a folder on your computer. Pick an empty folder, or the one you used before, and Memigo sets it up.
-          </p>
-          <p className="mb-3">Nothing is uploaded. This page has no server and no account; it only reads and writes the folder you choose.</p>
-          <p className="mb-8">Then you connect the folder to your agent, and it asks you a few short questions about your work.</p>
+    <div className="start-page">
+      <main>
+        <Wordmark />
+        <div className="start">
+          <div className="appear">
+            <h1 className="t-start">Choose a folder for your knowledge base</h1>
+            <p className="mt-5">Pick an empty folder, or the one you used before, and Memigo sets it up. It keeps there what your AI assistant needs to know about your work, as plain files.</p>
+            <p className="mt-3">Nothing is uploaded. This page has no server and no account; it only reads and writes the folder you choose.</p>
+            <p className="mt-3">Then you connect the folder to your agent, and it asks you a few short questions about your work.</p>
 
-          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap">
-            {remembered ? (
-              <>
-                <Button onClick={() => void continueWith()} disabled={busy}>
-                  <FolderOpen size={20} aria-hidden /> Continue with {remembered.handle.name}
+            <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap">
+              {remembered ? (
+                <>
+                  <Button onClick={() => void continueWith()} disabled={busy} className="min-w-0 max-w-full">
+                    <FolderOpen size={20} aria-hidden className="shrink-0" /> <span className="truncate leading-normal">Continue with {remembered.handle.name}</span>
+                  </Button>
+                  <Button variant="secondary" onClick={() => void choose()} disabled={busy}>
+                    Choose a different folder
+                  </Button>
+                </>
+              ) : (
+                <Button onClick={() => void choose()} disabled={busy || !checked}>
+                  <FolderOpen size={20} aria-hidden /> Choose folder
                 </Button>
-                <Button variant="secondary" onClick={() => void choose()} disabled={busy}>
-                  Choose a different folder
-                </Button>
-              </>
-            ) : (
-              <Button onClick={() => void choose()} disabled={busy || !checked}>
-                <FolderOpen size={20} aria-hidden /> Choose folder
-              </Button>
-            )}
-          </div>
+              )}
+            </div>
 
-          {error ? (
-            <p role="alert" className="mt-4 rounded-md bg-danger-soft p-3 text-[15px] text-danger">
-              {error}
+            {error ? (
+              <Notice tone="danger" role="alert" className="mt-4">
+                {error}
+              </Notice>
+            ) : null}
+
+            <p className="t-secondary mt-8">
+              Works in Chrome and Edge on a computer. To connect your AI agent ({site.agentsOr}) you also need that agent; the{' '}
+              <a href="/install">install guide</a> shows how. Just looking?{' '}
+              <a href="/app?demo=1">See a filled example instead</a>.
             </p>
-          ) : null}
-
-          <p className="t-secondary mt-8">
-            Works in Chrome and Edge on a computer. To connect your AI agent ({site.agentsOr}) you also need that agent; the{' '}
-            <a href="/install">install guide</a> shows how. Just looking?{' '}
-            <a href="/app?demo=1">See a filled example instead</a>.
-          </p>
+          </div>
+          <FolderPicture />
         </div>
 
         <Dialog open={confirm !== null} onOpenChange={(o) => !o && setConfirm(null)}>

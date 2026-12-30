@@ -264,13 +264,13 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
     }
   });
 
-  it('an agent can be connected later from the overview', async () => {
+  it('an agent can be connected later from the profile', async () => {
     const { context, page } = await freshApp();
     try {
       await writeFolder(page, await buildBaseWithAgent());
       await page.getByRole('button', { name: 'Refresh from the folder' }).click();
       await page.getByRole('button', { name: 'Connect an agent' }).click();
-      await page.getByRole('dialog').getByRole('heading', { name: 'Connect your agent' }).waitFor();
+      await page.getByRole('dialog', { name: 'Connect an agent' }).waitFor();
       await page.getByRole('dialog').getByRole('radio', { name: 'Codex' }).click();
       expect(await page.getByRole('dialog').getByText('Enter the folder path above').count()).toBe(1);
     } finally {
@@ -327,58 +327,39 @@ describe('the download link goes straight to the file, not to a GitHub page', ()
   }
 });
 
-describe('Meet Sarah on the landing page', () => {
-  it('shows the fictional persona, her processes, learning, skills and numbers, all from the sample base', async () => {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+describe('the example on the landing page', () => {
+  it('shows the weekly report of the sample base: who does each step, what the corrections changed, and the folder', async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }); // the finished picture, without waiting for a scene
     await context.route(/plausible\.io/, (r) => r.abort());
     const page = await context.newPage();
     await page.goto(`${site.origin}/`, { waitUntil: 'networkidle' });
-    const section = page.locator('#example');
-    expect(await section.getByRole('heading', { level: 2 }).innerText()).toBe('Meet Sarah, an account manager');
-    expect(await section.innerText()).toContain('A fictional example');
-    // order on the page: how it works → Sarah → what you get
-    const headings = await page.getByRole('heading', { level: 2 }).allInnerTexts();
-    expect(headings.indexOf('How it works')).toBeLessThan(headings.indexOf('Meet Sarah, an account manager'));
-    expect(headings.indexOf('Meet Sarah, an account manager')).toBeLessThan(headings.indexOf('What you get'));
-    // processes: five rows with the hours the app shows
-    const rows = await section.locator('tbody tr').all();
-    expect(rows).toHaveLength(5);
-    for (const p of summary.processes) {
-      const row = section.locator('tbody tr', { hasText: p.title });
-      expect(await row.innerText(), p.title).toContain(String(p.hours));
-      expect(await row.locator('a').getAttribute('href')).toBe(`/app?demo=1&process=${p.slug}`);
+    const report = summary.processes.find((p: { slug: string }) => p.slug === summary.learning.slug);
+    // the process: one row per step with the words for who does it, and it says that Sarah is an example
+    const card = page.locator('figure.window');
+    expect(await card.locator('figcaption').innerText()).toMatch(/^Weekly client report\s+Example: Sarah, account manager/);
+    const who: Record<string, string> = { auto: 'Agent does it', partial: 'Agent helps', manual: 'You do it' };
+    expect(await card.locator('li small').allInnerTexts()).toEqual(report.steps.map((s: string) => who[s]));
+    expect(await card.innerText()).toContain(`${report.percent}% of it can be done by an agent`);
+    // the pill says the same by its look: the three kinds of step have three different grounds
+    const grounds = await card.locator('.pill').evaluateAll((pills) => pills.map((p) => getComputedStyle(p).backgroundColor));
+    const byKind = new Map(report.steps.map((s: string, i: number) => [s, grounds[i]]));
+    expect(grounds).toEqual(report.steps.map((s: string) => byKind.get(s)));
+    expect(new Set(byKind.values()).size).toBe(byKind.size);
+    // the report before and after: one row for every correction of the sample base, and still a table for a screen reader
+    const fixes = page.getByRole('table', { name: 'Correct it once' });
+    for (const c of summary.learning.corrections) {
+      const row = fixes.getByRole('row').filter({ hasText: c.should });
+      expect(await row.getByRole('cell').first().innerText()).toBe(c.was);
+      expect(await row.getByRole('rowheader').count()).toBe(1);
     }
-    expect(await section.getByText('Stable', { exact: true }).count()).toBe(1);
-    // the map around her: the numbers in the text are the ones in the sample base
-    const text = await section.innerText();
-    expect(text).toContain(`Around Sarah sit ${summary.map.people} people, ${summary.map.places} clients, projects and systems, ${summary.map.goals} goals and metrics`);
-    expect(text).toContain(`Her regular work became ${summary.numbers.processCount} processes, about ${Math.round(summary.numbers.totalHours)} hours a year in all`);
-    // every process is a pipeline: one dot per step, described for a screen reader, and the share an agent can do
-    expect(await section.locator('tbody [role="img"]').count()).toBe(5);
-    for (const p of summary.processes) {
-      const row = section.locator('tbody tr', { hasText: p.title });
-      expect(await row.locator('[role="img"]').getAttribute('aria-label'), p.title).toMatch(new RegExp(`^${p.steps.length} steps: `));
-      if (p.percent !== null) expect(await row.innerText(), p.title).toContain(`${p.percent}%`);
-    }
-    const idea = summary.processes.find((p: { skillIdea: boolean }) => p.skillIdea);
-    expect(text).toContain(`“${idea.title}” is about ${idea.percent}% automatable, so her agent suggested a skill for it, once.`);
-    // the learning loop: every correction, with its before and after
-    expect(await section.locator('ol > li').count()).toBe(summary.learning.corrections.length);
-    for (const c of summary.learning.corrections) expect(text).toContain(c.note);
-    expect(text).toContain('Was:');
-    // skills: made on request, shown with where they came from, and the one from outside scanned and read-only
-    expect(await section.locator('ul > li').count()).toBe(summary.skills.length);
-    for (const s of summary.skills) expect(await section.getByText(s.name, { exact: true }).count(), s.name).toBeGreaterThan(0);
-    expect(text).toContain('From “Weekly client report”, steps 1, 2');
-    expect(await section.getByText('Reviewed: safe').count()).toBe(1);
-    expect(text).toContain('the scan says so in plain words and Sarah decides');
-    expect(text).not.toMatch(/was refused|no “add anyway”|health check|typical task/i);
-    // links open the demo on the right screens
-    expect(await section.getByRole('link', { name: "Open Sarah's profile" }).getAttribute('href')).toBe('/app?demo=1');
-    expect(await section.getByRole('link', { name: 'See her skills' }).getAttribute('href')).toBe('/app?demo=1&screen=skills');
-    expect(await section.getByRole('link', { name: 'See the weekly client report as steps' }).getAttribute('href')).toBe('/app?demo=1&process=weekly-client-report');
-    await section.getByRole('link', { name: 'See her skills' }).click();
-    await page.getByRole('heading', { name: 'Your skills' }).waitFor();
+    expect(await fixes.getByRole('rowheader').count()).toBe(summary.learning.corrections.length);
+    // the folder: the same counts
+    const folder = await page.locator('.tree').innerText();
+    for (const words of [`${report.corrections} corrections`, `${report.examples} good reports`, `${summary.skills.length} skills`]) expect(folder).toContain(words);
+    // both buttons to the example open it
+    expect(await page.getByRole('link', { name: 'See a filled example' }).evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/app?demo=1', '/app?demo=1']);
+    await page.getByRole('link', { name: 'See a filled example' }).last().click();
+    await page.getByRole('heading', { name: 'How you work' }).waitFor();
     await context.close();
   });
 });

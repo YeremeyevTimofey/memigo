@@ -4,38 +4,46 @@
 /* Content files are prose, not markup: do not scan them for class names. */
 @source not '../demo-data';
 @source not '../starter-skills';
+/* The brand book page is ours only: what it uses must not grow the published styles. */
+@source not '../../brandbook.html';
 
 /* Only the design system's colours exist as utilities: no accidental bg-red-500. */
 @theme inline {
   --color-*: initial;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-quiet: var(--quiet);
   --color-ink: var(--text);
   --color-muted: var(--text-muted);
   --color-line: var(--border);
+  --color-line-control: var(--border-control);
+  --color-edge: var(--edge);
+  --color-edge-line: var(--edge-line);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-ink);
-  --color-line-strong: var(--border-strong);
+  --color-on-accent: var(--on-accent);
+  --color-link: var(--link);
+  --color-coral: var(--coral);
+  --color-coral-hover: var(--coral-hover);
   --color-warning: var(--warning);
-  --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
-  --color-warning-ink: var(--warning-ink);
-  --color-success-ink: var(--success-ink);
   --color-success-soft: var(--success-soft);
-  --color-on-accent: var(--on-accent);
   --color-transparent: transparent;
   --color-current: currentColor;
 
   --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);
   --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
   --font-sans: var(--f-sans);
   --font-mono: var(--f-mono);
-  --shadow-menu: var(--sh-menu);
+  --shadow-lift: var(--lift);
+  --shadow-lift-down: var(--lift-down);
+  --shadow-dialog: var(--sh-dialog);
   --ease-calm: var(--ease-out);
 }
 
@@ -86,8 +94,8 @@
     border-color: var(--border);
   }
   :focus-visible {
-    outline: 2px solid var(--accent-ink);
-    outline-offset: 2px;
+    outline: 3px solid var(--text);
+    outline-offset: 3px;
   }
   ::selection {
     background: var(--accent);
@@ -95,14 +103,14 @@
   }
   input,
   textarea {
-    caret-color: var(--accent-ink);
+    caret-color: var(--text);
   }
   /* Links inside text are underlined: colour alone must not be the only cue (§12C.5). Buttons and nav opt out. */
   a {
-    color: var(--accent-ink);
+    color: var(--link);
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-decoration-color: color-mix(in srgb, var(--accent-ink) 45%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent);
     text-underline-offset: 3px;
     transition: text-decoration-color var(--duration) var(--ease-out);
   }
@@ -132,15 +140,13 @@
   }
 }
 
+/* A state that asks for a look: a thin outline instead of a fill, because its colour is close to the gold of the agent. */
+@utility warning-line {
+  box-shadow: inset 0 0 0 1px var(--warning-line);
+}
+
 /* Typography scale (§12C.2). Headings never end with a full stop and are never all caps. */
 @layer components {
-  /* The landing page's one display size: it grows with the screen, from 36px to 60px. */
-  .t-display {
-    font-size: clamp(2.25rem, 1.35rem + 3.6vw, 3.75rem);
-    line-height: 1.04;
-    font-weight: 600;
-    letter-spacing: -0.035em;
-  }
   .t-h1 {
     font-size: 32px;
     line-height: 1.12;
@@ -216,18 +222,6 @@
     .gutter {
       padding-inline: 32px;
     }
-  }
-
-  /* Highlighter: lime under ink, the one mark for what matters most on a page. */
-  .hl {
-    background-image: linear-gradient(var(--accent), var(--accent));
-    background-repeat: no-repeat;
-    background-position: 0 92%;
-    background-size: 100% 0.38em;
-    padding-inline: 0.06em;
-    margin-inline: -0.06em;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
   }
 
   /* Motion (§12C.4): opacity and a 4px rise, quick and calm. Nothing else moves on its own. */

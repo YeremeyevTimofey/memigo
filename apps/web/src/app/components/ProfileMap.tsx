@@ -6,8 +6,9 @@ import { Button } from './ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
 import { Input, Textarea } from './ui/input';
 import { Label } from './ui/label';
+import { Notice } from './ui/notice';
 
-interface Group {
+export interface Group {
   id: string;
   title: string;
   hint: string;
@@ -16,70 +17,63 @@ interface Group {
   addKind: ContextKind;
 }
 
-export const GROUPS: Group[] = [
-  { id: 'people', title: 'People', hint: 'Colleagues, managers and the people you deal with. Your agent adds them when you mention them.', kinds: ['people'], addKind: 'people' },
-  { id: 'places', title: 'Clients, projects and systems', hint: 'The names that come up in your work, and what to know about each.', kinds: ['entities'], addKind: 'entities' },
-  { id: 'aims', title: 'Goals and metrics', hint: 'What you are working towards and the numbers you are measured on.', kinds: ['goals', 'metrics'], addKind: 'goals' },
-  { id: 'terms', title: 'Terms', hint: 'Words and abbreviations an outsider would not know.', kinds: ['glossary'], addKind: 'glossary' },
-];
+export const GROUPS = {
+  people: { id: 'people', title: 'People', hint: 'Colleagues, managers and the people you deal with. Your agent adds them when you mention them.', kinds: ['people'], addKind: 'people' },
+  places: { id: 'places', title: 'Clients, projects and systems', hint: 'The names that come up in your work, and what to know about each.', kinds: ['entities'], addKind: 'entities' },
+  aims: { id: 'aims', title: 'Goals and metrics', hint: 'What you are working towards and the numbers you are measured on.', kinds: ['goals', 'metrics'], addKind: 'goals' },
+  terms: { id: 'terms', title: 'Terms', hint: 'Words and abbreviations an outsider would not know.', kinds: ['glossary'], addKind: 'glossary' },
+} satisfies Record<string, Group>;
 
 const kindLabel = (e: ContextEntry) => e.label || (e.kind === 'metrics' ? 'metric' : e.kind === 'goals' ? 'goal' : '');
+/** Notes are often written in small letters; on a line of their own they read better with a capital. Names like “iPhone” stay as they are. */
+const capital = (text: string) => text.replace(/^\p{Ll}(?!\p{Lu})/u, (c) => c.toUpperCase());
+const initials = (name: string) => {
+  const words = name.split(/\s+/).filter((w) => /^[\p{L}\p{N}]/u.test(w));
+  return [words[0], words.length > 1 ? words[words.length - 1] : undefined].map((w) => (w ? [...w][0]! : '')).join('').toUpperCase();
+};
 
-/** One entry as a small button: its name, what it is, and the start of the notes. Opens the editor. */
-function Chip({ entry, onOpen }: { entry: ContextEntry; onOpen: (e: ContextEntry) => void }) {
+/** One part of what surrounds the work: people, clients, goals or terms. Click an entry to change or remove it. */
+export function EntryGroup({ group, entries, onOpen }: { group: Group; entries: ContextEntry[]; onOpen: (state: EntryState) => void }) {
+  const items = entries.filter((e) => group.kinds.includes(e.kind));
   return (
-    <li>
-      <button
-        type="button"
-        onClick={() => onOpen(entry)}
-        className="w-full rounded-md border border-line bg-surface px-3 py-2 text-left transition-colors duration-150 hover:border-line-strong"
-      >
-        <span className="block break-words font-medium">{entry.name}</span>
-        {kindLabel(entry) ? <span className="t-secondary block break-words">{kindLabel(entry)}</span> : null}
-        {entry.notes ? <span className="mt-1 line-clamp-2 break-words text-[15px]">{entry.notes}</span> : null}
-      </button>
-    </li>
-  );
-}
-
-/** The person at the centre, and everything around their work in four groups. Click an entry to change or remove it. */
-export function ProfileMap({ entries }: { entries: ContextEntry[] }) {
-  const [editing, setEditing] = useState<{ entry: ContextEntry | null; kind: ContextKind } | null>(null);
-  return (
-    <>
-      <div className="grid gap-4 min-[760px]:grid-cols-2 min-[1100px]:grid-cols-4">
-        {GROUPS.map((g) => {
-          const items = entries.filter((e) => g.kinds.includes(e.kind));
-          return (
-            <section key={g.id} aria-labelledby={`map-${g.id}`} className="rounded-lg border border-line bg-bg p-4">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <h3 id={`map-${g.id}`} className="t-h3">
-                  {g.title} <span className="t-secondary font-normal">{items.length}</span>
-                </h3>
-                <Button variant="ghost" onClick={() => setEditing({ entry: null, kind: g.addKind })} aria-label={`Add to ${g.title}`}>
-                  <Plus size={20} aria-hidden />
-                </Button>
-              </div>
-              {items.length === 0 ? (
-                <p className="t-secondary">{g.hint}</p>
-              ) : (
-                <ul className="m-0 list-none space-y-2 p-0">
-                  {items.map((e) => (
-                    <Chip key={`${e.kind}-${e.name}`} entry={e} onOpen={(entry) => setEditing({ entry, kind: entry.kind })} />
-                  ))}
-                </ul>
-              )}
-            </section>
-          );
-        })}
+    <section aria-labelledby={`map-${group.id}`} className="block">
+      <div className="block-head tight">
+        <h2 id={`map-${group.id}`} className="t-h2">
+          {group.title} {items.length > 0 ? <span className="t-secondary font-normal tracking-normal">{items.length}</span> : null}
+        </h2>
+        <Button variant="ghost" onClick={() => onOpen({ entry: null, kind: group.addKind })} aria-label={`Add to ${group.title}`} title={`Add to ${group.title}`} className="-mr-2.5">
+          <Plus size={20} aria-hidden />
+        </Button>
       </div>
-      <EntryDialog state={editing} onClose={() => setEditing(null)} />
-    </>
+      {items.length === 0 ? (
+        <p className="t-secondary">{group.hint}</p>
+      ) : (
+        <ul>
+          {items.map((e) => (
+            <li key={`${e.kind}-${e.name}`}>
+              <button type="button" className="entry" onClick={() => onOpen({ entry: e, kind: e.kind })}>
+                {e.kind === 'people' ? (
+                  <span className="initials" aria-hidden>
+                    {initials(e.name)}
+                  </span>
+                ) : null}
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words font-medium leading-snug">{e.name}</span>{' '}
+                  <span className="t-small mt-0.5 line-clamp-2 break-words">{[kindLabel(e), e.notes].filter(Boolean).map(capital).join('. ')}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
+
+export type EntryState = { entry: ContextEntry | null; kind: ContextKind };
 
 /** Add, change or remove one entry. The change is shown as a diff before anything is saved, like every change. */
-function EntryDialog({ state, onClose }: { state: { entry: ContextEntry | null; kind: ContextKind } | null; onClose: () => void }) {
+export function EntryDialog({ state, onClose }: { state: EntryState | null; onClose: () => void }) {
   const { store, propose } = useApp();
   const [form, setForm] = useState({ name: '', label: '', notes: '', aliases: '' });
   const [error, setError] = useState<string | null>(null);
@@ -148,9 +142,9 @@ function EntryDialog({ state, onClose }: { state: { entry: ContextEntry | null; 
             <Input id="e-aliases" value={form.aliases} onChange={(e) => setForm({ ...form, aliases: e.target.value })} autoComplete="off" />
           </div>
           {error ? (
-            <p role="alert" className="rounded-md bg-danger-soft p-3 text-[15px] text-danger">
+            <Notice tone="danger" role="alert">
               {error}
-            </p>
+            </Notice>
           ) : null}
         </DialogBody>
         <DialogFooter>

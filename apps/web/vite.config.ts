@@ -6,8 +6,8 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin, type ResolvedConfig } from 'vite';
 import { site } from '../../scripts/lib/site-node.mjs';
+import { type ExampleSummary, renderExample } from './src/landing/example.ts';
 import { renderInstallAgents } from './src/landing/install-agents.ts';
-import { renderSarah, type SarahSummary } from './src/landing/sarah.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -187,14 +187,13 @@ function hostingFiles(): Plugin {
 }
 
 /**
- * Fills {{placeholders}} in the HTML pages: addresses from site.config.json, and the numbers and story of the
- * sample knowledge base (summary.json, written by `npm run demo:build`), so the page cannot promise anything the
+ * Fills {{placeholders}} in the HTML pages: addresses from site.config.json, and the process, report and folder of
+ * the sample knowledge base (summary.json, written by `npm run demo:build`), so the page cannot promise anything the
  * product does not show.
  */
 function siteValues(): Plugin {
-  const summary = JSON.parse(readFileSync(path.resolve(here, 'src/demo-data/summary.json'), 'utf8')) as SarahSummary;
-  const n = (x: number) => x.toLocaleString('en-US');
-  const demo = '/app?demo=1';
+  const summary = JSON.parse(readFileSync(path.resolve(here, 'src/demo-data/summary.json'), 'utf8')) as ExampleSummary;
+  const example = renderExample(summary);
   const values: Record<string, string> = {
     siteUrl: site.siteUrl,
     githubUrl: site.githubUrl,
@@ -212,7 +211,9 @@ function siteValues(): Plugin {
     agentsOr: site.agentsOr,
     otherAgents: site.otherAgents,
     otherAgentsOr: site.otherAgentsOr,
-    sarah: renderSarah(summary, { demo, processBase: `${demo}&process=`, skills: `${demo}&screen=skills` }),
+    exampleProcess: example.process,
+    exampleReport: example.report,
+    exampleFolder: example.folder,
     installAgents: renderInstallAgents(site.npmPackage, `${site.appUrl}`, site.testedAgents),
   };
   return {

@@ -6,9 +6,9 @@ import { CopyField } from '../components/CopyField';
 import { CapabilityBadges, ImportPreviewDialog, ReviewDialog, SOURCE_LABEL, ViewSkillDialog } from '../components/SkillDialogs';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
-import { Card } from '../components/ui/card';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { Label } from '../components/ui/label';
+import { Notice } from '../components/ui/notice';
 import { Textarea } from '../components/ui/input';
 import { NewTabLink } from '../components/NewTabLink';
 import { commitPlan, useApp } from '../context';
@@ -35,49 +35,48 @@ function origin(skill: Skill, titles: Map<string, string>): string {
   return SOURCE_LABEL[skill.fm.source];
 }
 
-function SkillCard({ skill, label, onView, onReview, onCopy }: { skill: Skill; label: string; onView: () => void; onReview: () => void; onCopy: () => void }) {
+function SkillRow({ skill, label, onView, onReview, onCopy }: { skill: Skill; label: string; onView: () => void; onReview: () => void; onCopy: () => void }) {
   const { store, propose } = useApp();
   const library = skill.kind === 'library';
   const download = () => saveBytes(`${skill.name}.zip`, writeZip(exportSkillFiles(skill)), 'application/zip');
   return (
-    <Card className="appear">
-      <div className="mb-3 min-w-0">
-        <h3 className="t-h3 break-words">{skill.name}</h3>
-        <p className="mt-1">{skill.fm.description || <span className="t-secondary">No description</span>}</p>
-      </div>
-      <div className="mb-4 flex flex-wrap gap-2">
+    <li className="pb-2 pt-4">
+      <h3 className="t-h3 break-words">{skill.name}</h3>
+      <p className="mt-1 max-w-[44rem] break-words">{skill.fm.description || <span className="text-muted">No description</span>}</p>
+      <div className="mt-2.5 flex flex-wrap gap-2">
         <Badge tone={skill.fm.source === 'imported' ? 'warning' : 'neutral'}>{label}</Badge>
         {skill.fm.source === 'imported' ? <CapabilityBadges capabilities={skill.fm.capabilities} /> : null}
         {reviewBadge(skill)}
         {skill.fm.scanner === 'risk' ? <Badge tone="danger">Flagged</Badge> : null}
         {skill.fm.scanner === 'warn' ? <Badge tone="warning">Scan notices</Badge> : null}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={onView}>
-          <Eye size={20} aria-hidden /> View
+      <div className="-ml-2.5 mt-1.5 flex flex-wrap">
+        <Button variant="ghost" onClick={onView} aria-label={`View ${skill.name}`}>
+          <Eye size={18} aria-hidden /> View
         </Button>
-        <Button variant="secondary" onClick={download} aria-label={`Download ${skill.name} as a zip`}>
-          <Download size={20} aria-hidden /> Download
+        <Button variant="ghost" onClick={download} aria-label={`Download ${skill.name} as a zip`}>
+          <Download size={18} aria-hidden /> Download
         </Button>
-        <Button variant="secondary" onClick={onCopy} aria-label={`Copy for any chat: ${skill.name}`}>
-          <ClipboardCopy size={20} aria-hidden /> Copy for any chat
+        <Button variant="ghost" onClick={onCopy} aria-label={`Copy for any chat: ${skill.name}`}>
+          <ClipboardCopy size={18} aria-hidden /> Copy for any chat
         </Button>
         {skill.fm.source === 'imported' && !skill.fm.reviewed ? (
-          <Button variant="secondary" onClick={onReview}>
-            <ShieldQuestion size={20} aria-hidden /> Ask my agent to review
+          <Button variant="ghost" onClick={onReview}>
+            <ShieldQuestion size={18} aria-hidden /> Ask my agent to review
           </Button>
         ) : null}
         {library ? (
           <Button
-            variant="danger"
+            variant="ghost"
+            className="text-danger hover:bg-danger-soft"
             aria-label={`Delete ${skill.name}`}
             onClick={async () => propose(await planDeleteSkill(store, skill.name), { title: `Delete “${skill.name}”`, applyLabel: 'Delete', description: 'The skill moves to your history, and the copy for your agent is removed.' })}
           >
-            <Trash2 size={20} aria-hidden /> Delete
+            <Trash2 size={18} aria-hidden /> Delete
           </Button>
         ) : null}
       </div>
-    </Card>
+    </li>
   );
 }
 
@@ -149,83 +148,99 @@ export function SkillsScreen() {
     }
   };
 
+  const ask = `Make a skill for my ${example.charAt(0).toLowerCase()}${example.slice(1)}`;
+
   return (
     <div>
-      <div className="mb-8 measure !mx-0">
-        <h1 className="t-h1">Skills</h1>
-        <p className="t-secondary mt-2">
-          A skill is a saved how-to for one kind of work. Your agent reads it before it does that work, so you never explain it again. You decide when one is made: ask your agent, or bring one someone else made. A skill works in other agents too: download it and add it there.{' '}
-          <NewTabLink inline href={repoFile('docs/ARCHITECTURE.md#skills-and-the-security-model')}>
-            How the safety scan works
-          </NewTabLink>
-          .
-        </p>
+      <div className="page-head">
+        <div>
+          <h1 className="t-h1">Skills</h1>
+          <p className="mt-1.5 max-w-[44rem] text-muted">
+            A skill is a saved how-to for one kind of work. Your agent reads it before it does that work, so you never explain it again. You decide when one is made. A skill works in other agents too: download it and add it there.
+          </p>
+        </div>
       </div>
 
       <div aria-live="polite">
-        {message ? <p className="mb-4 rounded-md bg-success-soft p-3 text-[15px] text-success-ink">{message}</p> : null}
+        {message ? (
+          <Notice tone="success" className="mb-6">
+            {message}
+          </Notice>
+        ) : null}
         {error ? (
-          <p role="alert" className="mb-4 rounded-md bg-danger-soft p-3 text-[15px] text-danger">
+          <Notice tone="danger" role="alert" className="mb-6">
             {error}
-          </p>
+          </Notice>
         ) : null}
       </div>
       {snap.invalidSkills.length > 0 ? (
-        <p role="alert" className="mb-4 rounded-md bg-warning-soft p-3 text-[15px] text-warning-ink">
+        <Notice tone="warning" role="alert" className="mb-6">
           {snap.invalidSkills.length} skill file{snap.invalidSkills.length === 1 ? ' is' : 's are'} damaged and ignored: {snap.invalidSkills[0]?.error}
-        </p>
+        </Notice>
       ) : null}
 
-      <section aria-labelledby="mine-h" className="mb-12">
-        <h2 id="mine-h" className="t-h2 mb-4">
-          Your skills
-        </h2>
-        {skills.length === 0 ? (
-          <Card>
-            <p className="mb-2">No skills yet. A skill is made when you ask for one, from a whole process or from one step of it. Tell your agent:</p>
-            <CopyField text={`Make a skill for my ${example.charAt(0).toLowerCase()}${example.slice(1)}`} />
-          </Card>
-        ) : (
-          <div className="grid gap-4 min-[900px]:grid-cols-2">
-            {skills.map((s) => (
-              <SkillCard
-                key={s.path}
-                skill={s}
-                label={origin(s, titles)}
-                onView={() => setViewing(s)}
-                onReview={() => setReviewing(s.name)}
-                onCopy={() => setChat(s.kind === 'process' ? { kind: 'process', slug: s.name } : { kind: 'skill', name: s.name })}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+      <div className="columns">
+        <div className="stack">
+          <section aria-labelledby="mine-h" className="block">
+            <div className="block-head">
+              <h2 id="mine-h" className="t-h2">
+                Your skills
+              </h2>
+            </div>
+            {skills.length === 0 ? (
+              <div className="wash panel">
+                <p className="mb-3">No skills yet. A skill is made when you ask for one, from a whole process or from one step of it. Tell your agent:</p>
+                <CopyField main text={ask} />
+              </div>
+            ) : (
+              <ul className="rows">
+                {skills.map((s) => (
+                  <SkillRow
+                    key={s.path}
+                    skill={s}
+                    label={origin(s, titles)}
+                    onView={() => setViewing(s)}
+                    onReview={() => setReviewing(s.name)}
+                    onCopy={() => setChat(s.kind === 'process' ? { kind: 'process', slug: s.name } : { kind: 'skill', name: s.name })}
+                  />
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
 
-      <section aria-labelledby="add-h">
-        <h2 id="add-h" className="t-h2 mb-4">
-          Get another skill
-        </h2>
-        {skills.length > 0 ? (
-          <Card className="mb-4">
-            <h3 className="t-h3 mb-1">Ask your agent to make one</h3>
-            <p className="mb-3">For a whole process or for one step of it. Your agent writes it from what you told it, and you see it here.</p>
-            <CopyField text={`Make a skill for my ${example.charAt(0).toLowerCase()}${example.slice(1)}`} />
-          </Card>
-        ) : null}
-        <Card>
-          <h3 className="t-h3 mb-1">Import one you found</h3>
-          <p className="t-secondary mb-4">A skill is a folder with a SKILL.md in it. Bring the file, the .zip or the pasted text. A scan points out anything risky (deleting files, sending data out, asking for passwords, changing how your AI behaves) and you decide. An imported skill can never write to your folder, read outside it or use the network.</p>
-          <div className="flex flex-wrap gap-2">
-            <input ref={fileInput} type="file" accept=".md,.zip,text/markdown,text/plain,application/zip" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ''; }} />
-            <Button variant="secondary" onClick={() => fileInput.current?.click()}>
-              <FileUp size={20} aria-hidden /> Import from file
-            </Button>
-            <Button variant="secondary" onClick={() => setPasteOpen(true)}>
-              <ClipboardPaste size={20} aria-hidden /> Paste text
-            </Button>
-          </div>
-        </Card>
-      </section>
+        <aside className="beside" aria-label="Get another skill">
+          {skills.length > 0 ? (
+            <section className="block">
+              <div className="block-head">
+                <h2 className="t-h2">Ask your agent to make one</h2>
+              </div>
+              <p className="t-secondary mb-3">For a whole process or for one step of it. Your agent writes it from what you told it, and you see it here.</p>
+              <CopyField text={ask} />
+            </section>
+          ) : null}
+          <section className="block">
+            <div className="block-head">
+              <h2 className="t-h2">Import one you found</h2>
+            </div>
+            <p className="t-secondary mb-3">Bring a SKILL.md file, its .zip or the pasted text. A scan points out anything risky (deleting files, sending data out, asking for passwords, changing how your AI behaves) and you decide. An imported skill can never write to your folder, read outside it or use the network.</p>
+            <p className="t-secondary mb-3">
+              <NewTabLink inline href={repoFile('docs/ARCHITECTURE.md#skills-and-the-security-model')}>
+                How the safety scan works
+              </NewTabLink>
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <input ref={fileInput} type="file" accept=".md,.zip,text/markdown,text/plain,application/zip" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ''; }} />
+              <Button variant="secondary" onClick={() => fileInput.current?.click()}>
+                <FileUp size={18} aria-hidden /> Import from file
+              </Button>
+              <Button variant="secondary" onClick={() => setPasteOpen(true)}>
+                <ClipboardPaste size={18} aria-hidden /> Paste text
+              </Button>
+            </div>
+          </section>
+        </aside>
+      </div>
 
       <Dialog open={pasteOpen} onOpenChange={setPasteOpen}>
         <DialogContent>

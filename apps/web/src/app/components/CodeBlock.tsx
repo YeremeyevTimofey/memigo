@@ -13,7 +13,7 @@ export function CodeBlock({ text, label }: { text: string; label: string }) {
     }
   };
   return (
-    <div className="overflow-hidden rounded-md border border-line bg-surface">
+    <div className="overflow-hidden rounded-md border-[1.5px] border-line-control bg-surface">
       <pre className="m-0 max-h-[28rem] overflow-auto whitespace-pre-wrap break-all p-3 text-[13px] leading-6" tabIndex={0} aria-label={label}>
         {text}
       </pre>

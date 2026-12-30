@@ -2,15 +2,15 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { HTMLAttributes } from 'react';
 import { cn } from '../../lib/cn';
 
-/** §12C.4: 22px high, 6px radius, 13px text. Status badges carry their meaning in words, not only colour. */
-const badgeVariants = cva('inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-sm px-2 text-[13px] font-medium leading-none', {
+/** A short tag, 13px. It carries its meaning in words, not only colour. `agent` is for what the agent offers or does. */
+const badgeVariants = cva('inline-flex min-h-6 max-w-full items-center gap-1 rounded-sm px-2 py-0.5 text-[13px] font-medium leading-tight', {
   variants: {
     tone: {
-      neutral: 'bg-accent-soft text-accent-ink',
-      success: 'bg-success-soft text-success-ink',
-      warning: 'bg-warning-soft text-warning-ink',
-      danger: 'bg-danger-soft text-danger',
-      muted: 'border border-line text-muted',
+      neutral: 'bg-quiet text-ink',
+      agent: 'bg-accent-soft text-ink',
+      success: 'bg-success-soft text-success',
+      warning: 'warning-line text-warning',
+      danger: 'bg-coral text-on-accent',
     },
   },
   defaultVariants: { tone: 'neutral' },

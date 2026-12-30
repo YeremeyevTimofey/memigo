@@ -175,20 +175,19 @@ describe('what the agent wrote shows up in the app (acceptance 9, 10, 13, 15)', 
       expect(Object.keys(files)).toContain('processes/weekly-client-report/examples/good-01.md');
       await page.getByText('Sarah Chen').first().waitFor();
       expect(await page.getByText('Account manager at Northlight').isVisible()).toBe(true);
-      // the map: people, clients and systems, goals and metrics, terms
+      // what surrounds the work: people, clients and systems, goals and metrics, terms
       for (const group of ['People', 'Clients, projects and systems', 'Goals and metrics', 'Terms']) expect(await page.getByRole('heading', { name: group }).count(), group).toBe(1);
       expect(await page.getByRole('button', { name: /Lena Hartmann/ }).isVisible()).toBe(true);
       expect(await page.getByRole('button', { name: /Acme/ }).isVisible()).toBe(true);
       expect(await page.getByRole('button', { name: /MRR/ }).isVisible()).toBe(true);
-      // the processes are a quiet list: one row each, with the steps as dots and the hours a year
+      // the processes are a quiet list: one row each, with the steps as marks, the share of an agent and the hours a year
       const rows = page.locator('main a[href*="process="]');
       expect(await rows.count()).toBe(3);
       const weekly = rows.filter({ hasText: 'Weekly client report' });
-      expect(await weekly.innerText()).toMatch(/Weekly · 40 min a run · 33\.3 h a year/);
-      expect(await weekly.innerText()).toMatch(/92%/);
-      expect(await weekly.getByRole('img', { name: /3 steps: 1 by you, 1 with the agent’s help, 1 done by the agent|3 steps/ }).count()).toBe(1);
-      expect(await rows.filter({ hasText: 'Contract negotiation' }).innerText()).toMatch(/18 h a year/);
-      expect(await page.getByText(/3 processes take about 75 hours a year/).count()).toBe(1);
+      expect(await weekly.innerText()).toMatch(/Weekly, 40 min[\s\S]*92%\s*by an agent[\s\S]*33\.3 h\s*a year/);
+      expect(await weekly.getByRole('img', { name: '3 steps: 1 by you, 0 with the agent’s help, 1 done by the agent, 1 not decided' }).count()).toBe(1);
+      expect(await rows.filter({ hasText: 'Contract negotiation' }).innerText()).toMatch(/18 h\s*a year/);
+      expect(await page.getByText('3 processes, about 75 hours a year').count()).toBe(1);
       expect(await page.getByRole('heading', { name: 'Connect your agent' }).count()).toBe(0);
       expect(errors).toEqual([]);
     } finally {
@@ -314,7 +313,7 @@ describe('what the agent wrote shows up in the app (acceptance 9, 10, 13, 15)', 
       expect(await steps.nth(1).innerText()).toContain('Make a skill for step 2 of “Weekly client report”');
       // a skill that covers the whole process is a separate suggestion (92% can be automated)
       expect(await page.getByText('About 92% of this can be done by an agent.').isVisible()).toBe(true);
-      expect(await page.getByText('Skill for this process: number-puller').count()).toBe(1);
+      expect(await page.getByRole('region', { name: 'Skill for this process' }).innerText()).toContain('number-puller');
     } finally {
       await context.close();
     }

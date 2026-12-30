@@ -14,6 +14,7 @@ import { copyText } from '../lib/clipboard';
 import { saveBytes } from '../lib/download';
 import { cn } from '../lib/cn';
 import { Button } from './ui/button';
+import { Notice } from './ui/notice';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
 
 export type ChatTarget = { kind: 'process'; slug: string } | { kind: 'skill'; name: string };
@@ -89,15 +90,15 @@ export function ChatCopyDialog({ target, onClose }: { target: ChatTarget | null;
         </DialogHeader>
         <DialogBody className="space-y-5">
           {error ? (
-            <p role="alert" className="rounded-md bg-danger-soft p-3 text-[15px] text-danger">
+            <Notice tone="danger" role="alert">
               {error}
-            </p>
+            </Notice>
           ) : null}
           {!bundle && !error ? <p className="t-secondary">Preparing the text…</p> : null}
 
           {bundle ? (
             <>
-              <div aria-live="polite" className={cn('flex flex-wrap items-baseline gap-x-3 rounded-md px-3 py-2', long ? 'bg-warning-soft text-warning-ink' : 'bg-bg')}>
+              <div aria-live="polite" className={cn('flex flex-wrap items-baseline gap-x-3 rounded-md px-3 py-2', long ? 'warning-line text-warning' : 'bg-bg')}>
                 <span className="font-medium tabular-nums">About {fmt(tokens)} tokens</span>
                 <span className="text-[15px]">
                   {long ? 'That is long. Some chats cut long text or use up their limit fast: download the file and attach it instead.' : 'Fine for any chat.'}
@@ -107,14 +108,14 @@ export function ChatCopyDialog({ target, onClose }: { target: ChatTarget | null;
               <ul className="space-y-2" aria-label="Before you paste">
                 {notices.map((n) => (
                   <li key={n.text}>
-                    <div role={n.tone === 'warning' ? 'alert' : undefined} className={cn('flex gap-2 rounded-md p-3 text-[15px]', n.tone === 'warning' ? 'bg-warning-soft text-warning-ink' : 'border border-line bg-bg')}>
+                    <div role={n.tone === 'warning' ? 'alert' : undefined} className={cn('flex gap-2 rounded-md p-3 text-[15px]', n.tone === 'warning' ? 'warning-line text-warning' : 'bg-bg')}>
                       {n.tone === 'warning' ? <TriangleAlert size={20} className="shrink-0" aria-hidden /> : <Info size={20} className="shrink-0" aria-hidden />}
                       <span>{n.text}</span>
                     </div>
                   </li>
                 ))}
                 <li>
-                  <div className="flex gap-2 rounded-md border border-line bg-bg p-3 text-[15px]">
+                  <div className="flex gap-2 rounded-md bg-bg p-3 text-[15px]">
                     <Info size={20} className="shrink-0" aria-hidden />
                     <span>Memigo sends nothing anywhere. When you paste this text, it goes to that chat’s service, so read it first.</span>
                   </div>
@@ -125,7 +126,7 @@ export function ChatCopyDialog({ target, onClose }: { target: ChatTarget | null;
                 <h3 id="chat-preview-h" className="mb-2 text-[15px] font-medium">
                   Exactly what will be copied
                 </h3>
-                <pre role="region" tabIndex={0} aria-labelledby="chat-preview-h" className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md border border-line bg-bg p-3 text-[15px]">
+                <pre role="region" tabIndex={0} aria-labelledby="chat-preview-h" className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md bg-bg p-3 text-[15px]">
                   {text}
                 </pre>
               </div>
@@ -134,9 +135,9 @@ export function ChatCopyDialog({ target, onClose }: { target: ChatTarget | null;
                 How to use it: open a new chat, paste this, then type your request. For work you repeat, save it once as the instructions of a Project (claude.ai, ChatGPT) or a Gem (Gemini).
               </p>
               {copyFailed ? (
-                <p role="alert" className="rounded-md bg-warning-soft p-3 text-[15px] text-warning-ink">
+                <Notice tone="warning" role="alert">
                   Your browser did not allow copying. Use “Download .md” instead, or select the text above and copy it yourself.
-                </p>
+                </Notice>
               ) : null}
             </>
           ) : null}

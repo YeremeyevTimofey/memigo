@@ -1,56 +1,811 @@
 @import './theme.css';
-
-/* Block rhythm (§12C.3): 96px between blocks on desktop, 56px on phones. The sections carry the padding. */
+@import './brand.css';
 
 /*
- * The landing page's one authored moment, played once on load: the logo's bookmark drops into place and
- * blinks, and the same lime marks the promise in the heading. About a second, and nothing at all for
- * people who ask for less motion. Content is visible before and after.
+ * The site: the landing page, the install guide and the "not found" page. The rules behind it are in DESIGN.md.
+ * These styles stand outside Tailwind's layers on purpose, so they win over the base styles the app uses.
  */
+:root {
+  --wide: 1184px;
+}
+
+/* Header, logo and buttons, shared by the landing page and the install guide */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  min-height: 72px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 44px;
+  color: inherit;
+  font-size: 1.3125rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0.5rem 1.5rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-md);
+  font-size: 1.0625rem;
+  font-weight: 550;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: var(--lift);
+  transition:
+    background-color var(--duration),
+    box-shadow var(--duration),
+    transform var(--duration) var(--ease-out);
+}
+.btn:active {
+  box-shadow: var(--lift-down);
+  transform: translateY(1px);
+}
+.btn-main {
+  border-color: var(--edge);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btn-main:hover {
+  background: var(--accent-hover);
+}
+.btn-second {
+  border-color: var(--edge-line);
+  background: var(--surface);
+  color: inherit;
+}
+.btn-second:hover {
+  background: var(--quiet);
+}
+.btn[aria-disabled='true'] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Landing page: text */
+.land {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.land a:not(.btn) {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+.land .brand,
+.land nav a {
+  text-decoration: none;
+}
+.land nav a:hover {
+  text-decoration: underline;
+}
+.land h1,
+.land h2,
+.land h3 {
+  font-weight: 650;
+}
+.land h1 {
+  font-size: clamp(2.75rem, 5.1vw, 4.625rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.land h2 {
+  font-size: clamp(2.125rem, 4.2vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.land h3 {
+  line-height: 1.2;
+}
+.lead {
+  max-width: 34em;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.note {
+  font-size: 0.9375rem;
+  text-wrap: balance;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.land nav {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: -0.625rem;
+}
+.land nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.625rem;
+  font-weight: 500;
+}
+.top nav {
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+/* 1. The gray ground: the promise in one wide line, and the process in a dark window that hangs over the lower edge */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.25rem;
+  padding-top: clamp(2rem, 5vh, 3.5rem);
+}
+.hero-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1.5rem 4rem;
+  align-content: end;
+}
+.hero-copy h1 {
+  grid-row: 1 / span 3;
+  align-self: end;
+}
+.hero-copy > :not(h1) {
+  grid-column: 2;
+}
+.hero-copy .lead {
+  align-self: end;
+}
+.window {
+  --surface: var(--ink-raised);
+  position: relative;
+  z-index: 1;
+  margin-bottom: -7rem;
+  padding: 1.75rem 2rem;
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-window), 0 0 0 1px var(--border);
+}
+.window figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 2rem;
+  margin-bottom: 1.25rem;
+}
+.window figcaption b {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+.window b {
+  font-weight: 600;
+}
+.window figcaption span {
+  color: var(--text-muted);
+  text-wrap: balance;
+}
+.window ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+}
+.window li {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem;
+  min-height: 11.5rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+  border-left: 1px solid var(--border);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  isolation: isolate;
+}
+.window li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.window li:last-child {
+  padding-right: 0;
+}
+.window .num {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+.window-foot {
+  margin: 0 -2rem -1.75rem;
+  padding: 1.125rem 2rem;
+  border-radius: 0 0 var(--r-xl) var(--r-xl);
+  background: var(--accent-soft);
+}
+.window-foot b {
+  color: var(--accent-ink);
+}
+
+/* 2. A dark band: one line for each rule, what the agent wrote before it and after. The right column lies there as one sheet */
+.stage {
+  padding-block: 13rem 6.5rem;
+}
+.stage-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem 4rem;
+  align-items: end;
+  margin-bottom: 3.5rem;
+}
+.stage-head p {
+  color: var(--text-muted);
+  font-size: 1.125rem;
+}
+.fixes {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  text-align: left;
+}
+.fixes :is(th, td) {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  vertical-align: middle;
+}
+.fixes thead :is(th, td) {
+  padding-block: 0.875rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.fixes :is(th, td):first-child {
+  width: 15rem;
+  padding-left: 0;
+}
+.fixes tbody th {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+/* The line through the old words is a background, so it can be drawn along the rows of text */
+.fixes s {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 56% / 100% 1.5px;
+  color: var(--coral);
+  text-decoration: none;
+}
+@media print, (forced-colors: active) {
+  .fixes s {
+    background: none;
+    text-decoration: line-through;
+  }
+}
+.fixes :is(th, td):last-child {
+  border-color: color-mix(in srgb, var(--ink) 16%, var(--cream));
+  background: var(--cream);
+  color: var(--ink);
+}
+.fixes tbody td:last-child {
+  font-weight: 500;
+}
+.fixes td p {
+  display: inline;
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 0 100%;
+}
+.fixes thead th:last-child {
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+.fixes tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.fixes tbody tr:last-child > :last-child {
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+
+/* 3. The gray ground again: four steps on one track */
+.how {
+  padding-block: 7rem 5.5rem;
+}
+.how h2 {
+  max-width: 15em;
+  margin-bottom: 3rem;
+}
+.how ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.how li {
+  display: grid;
+  align-content: start;
+  gap: 0.625rem;
+}
+.who {
+  display: grid;
+  align-items: center;
+  min-height: 52px;
+  margin: 0 -2px 0.875rem 0;
+  padding: 0 1rem;
+  border: 2px solid var(--text);
+  font-weight: 600;
+}
+.how .auto .who {
+  background: var(--accent);
+}
+.how li:first-child .who {
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+}
+.how li:last-child .who {
+  margin-right: 0;
+  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+}
+.how h3 {
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+}
+.how h3,
+.how p {
+  padding-right: 1.75rem;
+}
+.how p {
+  color: var(--text-muted);
+}
+
+/* 4. The folder. The ground stays the same from here to the closing band: air divides the blocks, not another gray */
+.keep {
+  padding-block: 2.5rem 5.5rem;
+}
+.keep > .wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5rem;
+  align-items: center;
+}
+.keep-text {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+}
+.keep-text dl {
+  display: grid;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+}
+.keep-text dt {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.keep-text dd {
+  color: var(--text-muted);
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-weight: 600;
+}
+.land a.more,
+.land .proof a {
+  color: var(--link);
+}
+
+/* 5. Privacy and its proofs */
+.private {
+  padding-block: 2.5rem 6.5rem;
+}
+.private > .wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem 5rem;
+}
+.private-text {
+  display: grid;
+  gap: 1rem;
+  font-size: 1.0625rem;
+}
+.private-text p {
+  color: var(--text-muted);
+}
+.proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+.proof a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 550;
+}
+
+/* 6. A dark end of the page: one button, then the footer */
+.close > .wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem 3rem;
+  align-items: center;
+  padding-block: 4.5rem;
+}
+.close .actions {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+.close p {
+  max-width: 36em;
+  font-size: 1.125rem;
+}
+.land > footer {
+  border-top: 1px solid var(--border);
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-block: 2rem;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 1023px) {
+  .hero-copy,
+  .stage-head,
+  .keep > .wide,
+  .private > .wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    gap: 2.75rem;
+    padding-top: clamp(2.5rem, 6vh, 4.5rem);
+  }
+  .hero-copy {
+    gap: 1.75rem;
+  }
+  .hero-copy h1 {
+    grid-row: auto;
+  }
+  .hero-copy > :not(h1) {
+    grid-column: auto;
+  }
+  /* The window as a list: one row for each step */
+  .window {
+    margin-bottom: -5.5rem;
+    padding: 1.75rem;
+  }
+  .window ol {
+    display: block;
+    border-top: 0;
+  }
+  .window li,
+  .window li:first-child,
+  .window li:last-child {
+    grid-template-rows: none;
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 60px;
+    padding: 0;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+  .window .num {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .window-foot {
+    margin: 0.25rem -1.75rem -1.75rem;
+    padding-inline: 1.75rem;
+  }
+  .stage {
+    padding-top: 11rem;
+  }
+  .fixes :is(th, td):first-child {
+    width: 12.5rem;
+  }
+  .how ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 2.5rem;
+  }
+  .keep > .wide {
+    gap: 3rem;
+  }
+}
+@media (max-width: 640px) {
+  .lead {
+    font-size: 1.125rem;
+  }
+  .actions .btn {
+    width: 100%;
+    min-height: 52px;
+  }
+  .hero {
+    padding-top: 1.75rem;
+  }
+  .hero-copy {
+    gap: 1.25rem;
+  }
+  .window {
+    margin-inline: -0.25rem;
+    padding: 1.25rem;
+  }
+  .window figcaption {
+    display: grid;
+  }
+  .window li:nth-child(n) {
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 0.5rem 0.75rem;
+    padding-block: 0.875rem;
+  }
+  .window .num {
+    align-self: start;
+  }
+  .window .pill {
+    grid-column: 2;
+  }
+  .window-foot {
+    margin: 0.25rem -1.25rem -1.25rem;
+    padding: 1rem 1.25rem;
+  }
+  .stage {
+    padding-block: 9rem 4.5rem;
+  }
+  .stage-head {
+    margin-bottom: 2.25rem;
+  }
+  /* The table folds: the rule, what it was, what it is now */
+  .fixes,
+  .fixes tbody,
+  .fixes tbody tr,
+  .fixes tbody :is(th, td) {
+    display: block;
+    width: auto !important;
+  }
+  .fixes thead,
+  .fixes thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+  .fixes thead td {
+    display: none;
+  }
+  .fixes thead tr > th:nth-child(n) {
+    width: auto;
+    padding: 0 0 1rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--text);
+  }
+  .fixes thead tr > th:nth-child(2) {
+    color: var(--coral);
+  }
+  .fixes tbody tr {
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .fixes tbody tr > :nth-child(n) {
+    padding: 0;
+    border: 0;
+  }
+  .fixes tbody td {
+    margin-top: 0.625rem;
+  }
+  .fixes tbody tr:nth-child(n) > td:last-child {
+    padding: 0.875rem 1rem;
+    border-radius: var(--r-md);
+  }
+  .how {
+    padding-block: 4.5rem 3rem;
+  }
+  .keep {
+    padding-block: 1rem 3rem;
+  }
+  .private {
+    padding-block: 1rem 4.5rem;
+  }
+  .how h2 {
+    margin-bottom: 2rem;
+  }
+  /* The track turns upright: who does a step on the left, what happens on the right. */
+  .how ol {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .how li {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.375rem 1.125rem;
+  }
+  .how li:nth-child(n) .who {
+    grid-row: 1 / span 2;
+    align-items: start;
+    height: 100%;
+    margin: 0 0 -2px;
+    padding: 1rem 0.75rem;
+    border-radius: 0;
+  }
+  .how li:first-child .who {
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  .how li:last-child .who {
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+  }
+  .how h3 {
+    padding-top: 0.875rem;
+  }
+  .how p {
+    padding: 0 0 1.25rem;
+  }
+  .close > .wide {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 3.5rem;
+  }
+  .close .actions {
+    grid-row: auto;
+    grid-column: auto;
+    margin-top: 0.75rem;
+  }
+}
+
+/* The narrowest phones: the menu stays in one line */
+@media (max-width: 359px) {
+  .top {
+    gap: 0.5rem;
+  }
+  .top nav {
+    flex-wrap: nowrap;
+    margin-right: -0.375rem;
+  }
+  .top nav a {
+    padding-inline: 0.375rem;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+}
+
+/*
+ * Motion (DESIGN.md, Motion). The first two blocks move only as an answer: nothing there plays by itself.
+ * Pointing at a step lights it up. Pointing at a rule strikes the old words out and marks the new ones.
+ */
+.window li::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink-hover);
+  opacity: 0;
+  content: '';
+  transition: opacity 180ms var(--ease-out);
+}
+.window li:first-child::before {
+  left: -2rem;
+}
+.window li:last-child::before {
+  right: -2rem;
+}
+.window .num {
+  transition: color 180ms;
+}
+@media (max-width: 1023px) {
+  .window li:nth-child(n)::before {
+    inset-inline: -1.25rem;
+  }
+}
+@media (hover: hover) {
+  .window li:hover::before {
+    opacity: 1;
+  }
+  .window li:hover .num {
+    color: var(--accent-ink);
+  }
+  .fixes tbody tr:hover td p {
+    background-size: 100% 100%;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .fixes tbody tr:hover s {
+    animation: strike 320ms var(--ease-out);
+  }
+  .fixes tbody tr:hover td p {
+    transition: background-size 420ms var(--ease-out) 160ms;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .mark {
-    animation: drop 420ms var(--ease-out) both;
+  .more svg {
+    transition: transform 200ms var(--ease-out);
   }
-  .mark .mark-eyes {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: blink 220ms ease-in-out 560ms;
+  .more:hover svg {
+    transform: translateX(4px);
   }
-  /* Pointing at the logo makes it blink again. The first blink stays in the list, so leaving does not replay it. */
-  .brand:hover .mark .mark-eyes {
-    animation:
-      blink 220ms ease-in-out 560ms,
-      blink-again 220ms ease-in-out;
+  /* The landing page and the install guide change softly, and the logo stays where it is */
+  @view-transition {
+    navigation: auto;
   }
-  .hero .hl {
-    animation: sweep var(--duration-enter) var(--ease-out) 420ms both;
-  }
+}
+.top .mark {
+  view-transition-name: logo;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
 }
 
-@keyframes drop {
+/*
+ * From "From four questions to a finished report" down, a block plays one scene when the reader gets to it, once.
+ * landing.ts adds `wait` to a block that is still below the screen and `play` when it is reached. Without the
+ * script, on paper and for people who ask for less motion the finished picture is simply there.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* The agent's share of the track fills with gold, in the order of the steps */
+  .how .auto .who {
+    position: relative;
+    background: transparent;
+    isolation: isolate;
+  }
+  .how .auto .who::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--accent);
+    content: '';
+    transform-origin: left;
+  }
+  .how .wait.auto .who::before {
+    transform: scaleX(0);
+  }
+  .how .play.auto .who::before {
+    animation: pour 520ms var(--ease-out) var(--late, 0ms) backwards;
+  }
+  /* The corrections are written into their file */
+  .tree:is(.wait, .play) .hot::after {
+    position: absolute;
+    inset: 0;
+    background: var(--surface);
+    content: '';
+    transform-origin: right;
+  }
+  .tree.play .hot::after {
+    transform: scaleX(0);
+    animation: uncover 520ms var(--ease-out) 200ms backwards;
+  }
+}
+@media (min-width: 641px) {
+  .how li:nth-child(2) {
+    --late: 160ms;
+  }
+  .how li:nth-child(4) {
+    --late: 480ms;
+  }
+}
+@media screen and (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .how .auto .who::before {
+    transform-origin: top;
+  }
+  .how .wait.auto .who::before {
+    transform: scaleY(0);
+  }
+  .how .play.auto .who::before {
+    animation-name: pour-down;
+  }
+}
+@keyframes strike {
   from {
-    opacity: 0;
-    transform: translateY(-8px);
+    background-size: 0 1.5px;
   }
 }
-@keyframes blink {
-  50% {
-    transform: scaleY(0.1);
-  }
-}
-/* The same blink under its own name, so that hover can add it to the finished one. */
-@keyframes blink-again {
-  50% {
-    transform: scaleY(0.1);
-  }
-}
-@keyframes sweep {
+@keyframes pour {
   from {
-    background-size: 0% 0.38em;
+    transform: scaleX(0);
   }
 }
-
-/* The closing block is ink: the page ends on its darkest, calmest surface, with the lime action on it. */
-.on-ink :focus-visible {
-  outline-color: var(--accent);
+@keyframes pour-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes uncover {
+  from {
+    transform: none;
+  }
 }

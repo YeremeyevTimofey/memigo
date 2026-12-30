@@ -1,27 +1,45 @@
 ---
 name: Memigo
-description: Work context for AI agents: a quiet paper-and-ink surface with one lime bookmark.
+description: Work context for AI agents. The page shows the work, and gold marks what the agent does.
 colors:
-  paper: "#fafaf9"
-  surface: "#ffffff"
-  ink: "#18181b"
-  ink-muted: "#61616a"
-  hairline: "#e4e4e7"
-  hairline-strong: "#a4a4a5"
-  lime: "#b4e41c"
-  lime-pressed: "#9fc918"
-  lime-wash: "#f1fad2"
-  lime-ink: "#46720b"
-  warning: "#b45309"
-  warning-ink: "#a14a08"
-  danger: "#b91c1c"
-  success: "#15803d"
-  success-ink: "#146c36"
+  gray: "#e0e0de"
+  card: "#fbfbfa"
+  quiet: "#cececa"
+  hairline: "#c6c6c2"
+  control-edge: "#75726a"
+  ink: "#262624"
+  muted: "#565654"
+  gold: "#edc35c"
+  gold-pressed: "#d1ad54"
+  gold-ink: "#6e540a"
+  cream: "#f3e8cb"
+  mint: "#7cc4bc"
+  mint-ink: "#1c655f"
+  mint-wash: "#ddf0ee"
+  coral: "#ec836c"
+  coral-pressed: "#d07662"
+  coral-ink: "#9f422b"
+  coral-wash: "#fce9e5"
+  warning-line: "#bcb08e"
+  ink-raised: "#30302d"
+  ink-hover: "#3a3a36"
+  ink-line: "#4a4944"
+  ink-control: "#918e84"
+  ink-gold: "#33290f"
+  gold-on-ink-pressed: "#efcb75"
+  on-ink: "#f5edda"
+  on-ink-muted: "#b7b1a3"
 typography:
   display:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2.25rem, 1.35rem + 3.6vw, 3.75rem)"
-    fontWeight: 600
+    fontSize: "clamp(2.75rem, 5.1vw, 4.625rem)"
+    fontWeight: 650
+    lineHeight: 1
+    letterSpacing: "-0.04em"
+  section:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.125rem, 4.2vw, 3.5rem)"
+    fontWeight: 650
     lineHeight: 1.04
     letterSpacing: "-0.035em"
   headline:
@@ -36,230 +54,336 @@ typography:
     fontWeight: 600
     lineHeight: 1.18
     letterSpacing: "-0.025em"
+  app-title:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "26px / 30px from 900px"
+    fontWeight: 650
+    lineHeight: 1.15
+    letterSpacing: "-0.03em"
+  app-section:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "20px"
+    fontWeight: 650
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
   subtitle:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "19px / 20px from 768px"
+    fontSize: "20px"
     fontWeight: 600
     lineHeight: 1.3
-    letterSpacing: "-0.012em"
+    letterSpacing: "-0.015em"
   lead:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "18px / 21px from 768px"
+    fontSize: "18px / 20px from 641px"
     fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.5
   body:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "16px / 17px from 768px"
+    fontSize: "16px / 17px"
     fontWeight: 400
-    lineHeight: 1.65
+    lineHeight: 1.55
   secondary:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 400
-    lineHeight: 1.6
-  label:
+    lineHeight: 1.55
+  small:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 500
-    lineHeight: 1
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.4
   mono:
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-    fontSize: "14px"
+    fontSize: "14px / 15px"
     lineHeight: 1.5
 rounded:
   sm: "6px"
   md: "10px"
   lg: "14px"
+  xl: "18px"
 spacing:
   unit: "8px"
   gutter: "20px / 32px from 768px"
-  section: "56px / 96px from 768px"
+  section: "64px / 128px from 641px"
   measure: "680px"
-  wide: "1120px"
+  wide: "1184px on the site, 1180px next to the side column in the app"
 components:
   button-primary:
-    backgroundColor: "{colors.lime}"
+    backgroundColor: "{colors.gold}"
     textColor: "{colors.ink}"
+    borderColor: "{colors.ink}"
     rounded: "{rounded.md}"
-    height: "44px"
-    padding: "0 20px"
+    height: "44px / 54px on the site"
+    padding: "0 16px / 0 24px on the site"
   button-primary-hover:
-    backgroundColor: "{colors.lime-pressed}"
+    backgroundColor: "{colors.gold-pressed}"
     textColor: "{colors.ink}"
   button-secondary:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
+    borderColor: "{colors.ink}"
     rounded: "{rounded.md}"
-    height: "44px"
-    padding: "0 20px"
-  button-ghost:
-    textColor: "{colors.lime-ink}"
-    height: "44px"
-    padding: "0 8px"
-  badge-neutral:
-    backgroundColor: "{colors.lime-wash}"
-    textColor: "{colors.lime-ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.sm}"
-    height: "22px"
-    padding: "0 8px"
-  nav-item-current:
-    backgroundColor: "{colors.lime-wash}"
-    textColor: "{colors.lime-ink}"
-    rounded: "{rounded.md}"
-    height: "44px"
-    padding: "0 12px"
-  card:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.lg}"
-    padding: "16px / 24px from 768px"
-  input:
-    backgroundColor: "{colors.surface}"
+    height: "44px / 54px on the site"
+  button-remove:
+    backgroundColor: "{colors.coral}"
     textColor: "{colors.ink}"
+    borderColor: "{colors.ink}"
     rounded: "{rounded.md}"
-    height: "44px"
-    padding: "0 12px"
-  closing-panel:
+  pill-agent-does-it:
+    backgroundColor: "{colors.gold}"
+    textColor: "{colors.ink}"
+    rounded: "999px"
+    height: "30px"
+  pill-agent-helps:
+    backgroundColor: "transparent"
+    textColor: "{colors.gold-ink}"
+    borderColor: "{colors.gold-ink}"
+    rounded: "999px"
+    height: "30px"
+  pill-you-do-it:
+    backgroundColor: "{colors.quiet}"
+    textColor: "{colors.ink}"
+    rounded: "999px"
+    height: "30px"
+  panel:
     backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
+    textColor: "{colors.on-ink}"
     rounded: "{rounded.lg}"
+  window:
+    backgroundColor: "{colors.ink-raised}"
+    textColor: "{colors.on-ink}"
+    rounded: "{rounded.xl}"
+    padding: "20px / 28px from 641px / 28px 32px from 1024px"
+  dialog:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.lg}"
+  suggestion:
+    backgroundColor: "{colors.gold}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "20px 24px"
+  input:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    borderColor: "{colors.control-edge}"
+    rounded: "{rounded.md}"
+    height: "44px"
 ---
 
-# Design System: Memigo
+# Memigo brand book
 
-## Overview
+This file is the one source for how Memigo looks. The values live in `src/styles/tokens.css`; this page says what they are for. `apps/web/test/design.test.ts` checks the rules that a machine can check.
 
-**Creative North Star: "The Friend Who Remembers"**
+**To see it, not only read it:** run `npm run dev` and open `/brandbook.html`. That page draws every sample below with the real styles, so it cannot fall behind. It is for us and is not part of the published site.
 
-Memigo is memory + amigo: a friend who remembers how a person works, so their agent does not have to ask twice. The friend is a bookmark: it keeps the place in the person's own notes and stays out of the text. The surface is therefore quiet paper and ink, plain enough that a non-technical person reads it like a well-set document, with one lime bookmark in it. Lime marks only the place to look: the logo, the one action to take, the phrase that carries the promise, the current place in the app, and the text the visitor selects.
+**Where it applies.** Everywhere: the site (`/`, `/install`) and the app (`/app`). What both use is drawn once, in `src/styles/brand.css`: the dark panel, the logo, the pills, the track, the folder. What belongs to one of them only is in `landing.css` or `app.css`.
 
-Density is calm. Long text sits in a column of about 70 characters on the same left edge as the logo; pictures and tables are allowed the full width. Nothing is decorative: no gradients, no glass, no glow. Motion is quick feedback plus one short moment on the landing page.
+## The idea
 
-The system is light only (a dark theme was considered and declined) and lives in `src/styles/tokens.css`; components reach it through Tailwind and never write a colour of their own.
+**Work in plain sight.** Memigo is memory + amigo: a friend who remembers how a person works. We do not describe that, we show it: a real process going step by step, the real lines of a report before and after a correction, the real folder it lives in. If a block has nothing to show, it is short text and nothing else.
 
-**Key Characteristics:**
-- Paper, ink and one lime accent; lime is always a fill with ink on it.
-- One self-hosted variable face, Geist, for everything except code.
-- Reading first: 16–17px body at 1.65 line height, lines held to the measure.
-- Flat surfaces separated by hairlines; one soft shadow for floating layers only.
-- One authored motion moment; everything else is 150ms feedback, and nothing moves for people who ask for less motion.
+**Gold is what the agent does.** This is the one rule to remember. A gold pill is a step the agent does, a gold outline is a step it helps with, quiet gray is a step that stays with the person. The words are always written on the pill, so nobody has to learn the colours.
 
-## Colors
+Three words for the tone: **clear, busy, friendly**. Not "magic", not "AI-powered", no robots, no sparkles.
 
-Neutral paper and near-black ink with a single high-energy yellow-green, chosen because it reads as a highlighter or a bookmark on a printed page and because it stands apart from the blue of most software.
+## Logo
 
-### Primary
-- **Lime** (#b4e41c): the logo's bookmark, primary buttons, the highlighter, text selection, the timeline dots in the example. Always a fill, always with Ink on it (11.9:1).
-- **Pressed Lime** (#9fc918): hover state of lime fills (ink on it 9.1:1).
-- **Lime Wash** (#f1fad2): the quiet form of the accent: current navigation item, neutral badges, selected options, added lines in a diff.
-- **Lime Ink** (#46720b): the accent's text shade. Links, ghost buttons, text on Lime Wash, borders of selected options, focus rings (5.3–5.7:1 on every light surface).
+A bookmark with a face: the bookmark keeps the place, the face is the friend. It is drawn on a 24px grid in `scripts/assets/brand.ts`, and every file comes from there (`npm run assets`).
 
-### Neutral
-- **Paper** (#fafaf9): the page.
-- **Surface** (#ffffff): cards, tables, inputs, secondary buttons.
-- **Ink** (#18181b): text, the face in the logo, and the closing panel on the landing page.
-- **Muted Ink** (#61616a): secondary text, metadata, the lead paragraph (5.9:1 on Paper).
-- **Hairline** (#e4e4e7): every border and divider.
-- **Strong Hairline** (#a4a4a5): Ink at 38% over Paper (`--border-strong`). The hover border of secondary buttons and cards.
+| Where | Bookmark | Outline | Shadow |
+|---|---|---|---|
+| On Gray or Card | Gold, Ink face | Ink, 0.9 of a grid unit | A small one, as buttons have |
+| On a dark panel | Gold, Ink face | None | None |
+| As an icon | Gold on an Ink tile | None | None |
+| At 16px | The same tile, eyes only | None | None |
 
-Status colours (warning #b45309, danger #b91c1c, success #15803d, with their -ink text shades on 8% tints) carry meaning in words as well as colour and are not part of the brand.
+- **Size:** 32px on the site, 27px in the app, never smaller than 16px. The name next to it is Geist: 21px and 650 on the site, 22px and 600 in the app.
+- **Lines are light.** The outline, the smile and the eyes are thin on purpose. Do not make them heavier to "help" a small size: use the 16px drawing.
+- Keep free space around it: at least half of its width on each side.
+- It blinks, once, when it is pointed at or reached by keyboard. It never moves by itself.
+- Nothing else is added and nothing is taken away: no tilt, badge or other expression. It is never used as a pattern.
 
-### Named Rules
-**The Lime Rule.** Lime is never text, a border or a focus ring on a light surface (1.3:1). Those jobs belong to Lime Ink. `apps/web/test/design.test.ts` fails the build if `text-accent`, `border-accent`, `ring-accent` or `outline-accent` appear.
+## Colour
 
-**The One Lime Rule.** Lime is the only saturated colour in the brand. A second accent, a gradient or a lime tint of a whole region is a different product.
+One gray, dark panels on it, and gold. Mint and coral help, each with one job.
 
-## Typography
+| Name | Value | Job |
+|---|---|---|
+| **Gray** | `#e0e0de` | The ground of every page, on the site and in the app. There is only this one |
+| **Card** | `#fbfbfa` | What stands on the gray and can be used: secondary buttons, fields, dialogs |
+| **Quiet** | `#cececa` | *You do it*, a neutral tag, initials, a chosen answer, a secondary button under the pointer |
+| **Ink** | `#262624` | Text, outlines, dark panels |
+| **Muted** | `#565654` | Secondary text (4.6:1 or more on every light surface) |
+| **Hairline / Control Edge** | `#c6c6c2` / `#75726a` | Dividers / the outline of a field (3.6:1 on Gray) |
+| **Gold** | `#edc35c` | What the agent does, the one main button, the current section, the logo |
+| **Gold Pressed** | `#d1ad54` | The main button under the pointer |
+| **Gold Ink** | `#6e540a` | Gold as text or as a line on a light surface (5.4:1 or more), and warnings |
+| **Cream** | `#f3e8cb` | The paper of a finished result: the right column of corrections, "Should be", a tag about the agent |
+| **Mint** | `#7cc4bc` | Parts and connections: the icons of files and folders on a dark panel |
+| **Mint Ink / Mint Wash** | `#1c655f` / `#ddf0ee` | Links and "it worked" as text / the ground of an added line |
+| **Coral** | `#ec836c` | What was wrong: struck-out words on a dark panel, a deleted thing, the button that deletes (`#d07662` under the pointer) |
+| **Coral Ink / Coral Wash** | `#9f422b` / `#fce9e5` | An error as text / the ground of an error and of a removed line |
 
-**Display Font:** Geist (self-hosted variable `woff2`, 29 KB, with system-ui fallback)
-**Body Font:** Geist
-**Label/Mono Font:** the system monospace stack, for code only
+**On a dark panel** the same roles have their own values. A block gets the class `panel` and everything in it turns over by itself:
 
-**Character:** Geist is a plain, Swiss-leaning sans with open counters; set tight in headings and loose in body text it reads as calm and current. It was the user's choice; a design detector flags it as widely used, and that trade is accepted.
+| Role | Value |
+|---|---|
+| Ground: panel / window / under the pointer | `#262624` / `#30302d` / `#3a3a36` |
+| Text / secondary text | `#f5edda` / `#b7b1a3` |
+| Dividers and *You do it* / the outline of a field or a button | `#4a4944` / `#918e84` |
+| Gold text and lines | Gold itself (7.9:1 or more) |
+| A result line: the foot of the window | `#33290f` |
+| The main button under the pointer | `#efcb75` |
 
-### Hierarchy
-- **Display** (600, 36px growing to 60px with the screen, 1.04, -0.035em): the landing hero only.
-- **Headline** (600, 32px / 42px, 1.12, -0.03em): the one page title of the install guide, the 404 page and every app screen.
-- **Title** (600, 26px / 34px, 1.18, -0.025em): section headings.
-- **Subtitle** (600, 19px / 20px, 1.3): card and step headings.
-- **Lead** (400, 18px / 21px, 1.55, Muted Ink): the paragraph under the hero, held to 36rem.
-- **Body** (400, 16px / 17px, 1.65): all reading text, at most 680px wide.
-- **Secondary** (400, 15px, 1.6, Muted Ink): descriptions, notes, metadata.
-- **Label** (500, 13px): badges.
+**Rules**
 
-### Named Rules
-**The Measure Rule.** Prose never runs wider than the measure (680px, about 70 characters at 17px). Headings balance their lines; paragraphs avoid orphans (`text-wrap: balance` and `pretty`).
+1. **One gray.** Blocks on it are divided by air and hairlines, never by a second gray band.
+2. **Ink on gold, always** (9.1:1). White on gold is not readable.
+3. **On a light surface gold is a fill, never a letter or a line** (1.3:1). Gold Ink does that job. A test fails if gold is used as text, a border or a ring.
+4. **Gold has two meanings and no third:** the agent does it, or this is the main thing to press. If a new gold thing is neither, it is not gold.
+5. **Large gold is rare:** at most one gold panel on a screen of the app, none on the site.
+6. **Card is for things, not for grounds:** what can be pressed, filled in, opened or copied stands on it. A page or a block of plain text does not.
+7. **A warning is an outline** (`#bcb08e`) with Gold Ink words, not a gold fill: a fill would read as "the agent".
+8. **No other accent, no gradients, no dark theme.** Coral never decorates: it says "this was wrong" or "this deletes".
 
-**The Tabular Rule.** Numbers that are compared (hours, statistics) use tabular figures.
+## Type
 
-## Layout
+One typeface, **Geist**, self-hosted, for everything. The system monospace is for file names and code only.
 
-An 8px rhythm. Content sits in a 1120px wide container with 20px side padding on phones and 32px from 768px. Reading blocks use the `column` layout: same left edge as the logo, children held to the 680px measure; grids, tables and screenshots may use the full width. Sections are separated by 56px on phones and 96px from 768px, the hero by a little more. Below 640px every action stacks full-width; grids collapse to one column; nothing scrolls sideways at 375px.
+| Role | Size | Weight | Line / tracking |
+|---|---|---|---|
+| Display: the site's first screen | 44 to 74px | 650 | 1.0 / -0.04em |
+| Section: a heading of a landing block | 34 to 56px | 650 | 1.04 / -0.035em |
+| Headline: the title of the install guide | 32 / 42px | 600 | 1.12 / -0.03em |
+| Title: a section of the install guide | 26 / 34px | 600 | 1.18 / -0.025em |
+| App title: the name of a screen in the app | 26 / 30px | 650 | 1.15 / -0.03em |
+| App section: a part of a screen, a dialog title | 20px | 650 | 1.25 / -0.02em |
+| Subtitle: a step, a window title | 20 to 22px | 600 to 650 | 1.3 / -0.015em |
+| Lead: the paragraph under a heading | 18 / 20px | 400 | 1.5 |
+| Body | 16 to 17px | 400 | 1.55 |
+| Secondary | 15px | 400 | 1.55 |
+| Small: who does a step, metadata | 14px | 400 | 1.4 |
 
-## Elevation & Depth
+- Headings are sentences without a full stop, never in capitals. They balance their lines.
+- No small label above a heading. If a heading needs context, the sentence goes under it.
+- Reading text is at most 680px wide, about 70 characters.
+- Numbers that are compared use tabular figures.
 
-Flat by default. Depth comes from Paper versus white Surface and a 1px Hairline, never from shadows on resting content. Floating layers (menus, dialogs) take one soft shadow.
+## Shape, space and depth
 
-### Shadow Vocabulary
-- **Float** (`box-shadow: 0 4px 16px -4px rgba(24, 24, 27, 0.12)`): menus and dialogs only.
+- **Corners:** 6px for tags and small parts, 10px for controls, 14px for panels and dialogs, 18px for the one product window. A pill is fully round, and only "who does it" is a pill.
+- **Space:** an 8px rhythm. Landing blocks on the gray are 128px apart, 64px on phones. Content is 1184px wide on the site, with 20px at the sides on phones and 32px from 768px. The logo and every heading share one left edge. In the app the parts of a screen are 40px apart.
+- **Panels, not boxes.** What the agent sees or does stands on a dark panel: the process, the corrections, the folder, the words for the agent, the side column. Everything a person reads stands on the gray with no box around it. No grids of equal cards, no card inside a card.
+- **What can be pressed stands out a little:** a 1.5px Ink outline and a small shadow. Pressed, it goes down 1px and the shadow gets shorter. On a dark panel there is no shadow, and the main button has no outline.
+- **What floats:** the product window over the edge of the first screen, the folder, dialogs. They have a soft wide shadow.
 
-### Named Rules
-**The Flat Paper Rule.** A card has a hairline or nothing; it never has a border and a shadow together.
+## The marks
 
-## Shapes
+These carry the idea. Use them before drawing anything new.
 
-Gently rounded and consistent: 6px for small parts (badges), 10px for controls (buttons, inputs, navigation items, code blocks), 14px for containers (cards, screenshots, dialogs, the closing panel). Dots are full circles. The logo is a lime bookmark with rounded corners, two round Ink eyes and a smile, drawn on a 24px grid. It is the same on Paper and on the ink app-icon tile. At 16px it is redrawn on whole pixels with the eyes only, because the smile blurs. Nothing is added to it: no dots, badges, outlines or other expressions.
+- **Pill.** Who does a step, in words, 14px on a 30px round shape. *Agent does it*: gold. *Agent helps*: a gold outline. *You do it*: quiet gray. *Not sure*: a dashed outline. No icon, no tick, nothing half filled.
+- **Number.** Steps are counted 1, 2, 3 in Muted, before the text. On the landing page the number stands above it.
+- **Track.** The steps of one process in a row of a list, 18px high, with a legend under the list. Full gold, a gold outline, a thin line: the shapes differ too, so it reads without colour. More than 13 steps show the first ten and how many more there are.
+- **Shared track.** On the landing page, one bar cut into parts with *You* and *Your agent* written inside. The agent's parts are gold.
+- **Before and after.** A table: the rule in gold, the old words struck through in coral, the new words on Cream. The right column is one sheet from top to bottom. On a phone each rule becomes a small group: rule, before, after.
+- **Marker.** Darker gold behind the new words while the pointer is on their line. Never behind a heading.
+- **Folder.** Plain files on a dark panel in monospace, Mint icons, and one gold line: the file that was just written to.
 
 ## Components
 
-### Buttons
-- **Shape:** gently rounded (10px), 44px high.
-- **Primary:** Lime with Ink text, 20px side padding on the site, 16px in the app. One primary action per view.
-- **Hover / Focus / Press:** lime deepens to Pressed Lime; a 2px Lime Ink focus ring 2px out (lime on the ink panel); pressing sinks the button by 1px. 150ms with a calm deceleration (`cubic-bezier(0.16, 1, 0.3, 1)`).
-- **Secondary:** white Surface, Ink text, Hairline border that darkens to Strong Hairline on hover.
-- **Ghost:** Lime Ink text, underline on hover (app toolbar actions).
+- **Primary button:** gold with Ink text, 10px corners, 44px high, 54px on the site. One on a screen.
+- **Secondary button:** Card with an Ink outline. Under the pointer it turns Quiet.
+- **Button that deletes:** coral, only in the dialog that confirms it. The way there is a quiet button in Coral Ink.
+- **Quiet button:** an icon and a word without an outline, for what can be done with one line of a list.
+- **Line to copy:** a field with the exact words and a Copy button. The words for the agent stand on a dark panel. After a press it says *Copied* and the tick is drawn.
+- **Choice of a few:** a ring with a dot, and the word. The chosen one gets an Ink outline and Quiet, not gold: the choice is the person's, not the agent's.
+- **Tag:** 13px, 6px corners. Neutral on Quiet; about the agent on Cream ("Skill idea", "Skill: numbers-checker"); "it is fine" on Mint Wash; a warning in an outline; a deleted or unsafe thing on Coral.
+- **Dialog:** Card, 14px corners, a soft shadow and no border. Every change is shown in one before it is saved: added lines on Mint Wash, removed lines on Coral Wash, with + and − in front.
+- **Links:** underlined, Mint Ink. On a dark panel and in navigation the colour of the text around them.
+- **Focus:** a 3px ring in the text colour, 3px out: Ink on the gray and on gold, light on a dark panel.
+- **Disabled:** half opacity, and the reason in words next to it.
+- **Icons:** Lucide, one line weight, 18 to 20px, always with a word. No emoji, no symbols from the font.
 
-### Chips
-- **Style:** badges 22px high, 13px medium text, 6px corners. Neutral: Lime Wash with Lime Ink. Status: the 8% status tint with its ink shade. Muted: Hairline border with Muted Ink.
-- **State:** a badge always says its meaning in words.
+## Motion
 
-### Cards / Containers
-- **Corner Style:** 14px.
-- **Background:** white Surface on Paper.
-- **Shadow Strategy:** none at rest (see Elevation).
-- **Border:** 1px Hairline; clickable cards darken it to Strong Hairline on hover.
-- **Internal Padding:** 16px, 24px from 768px.
+Motion answers a person or shows one piece of work being done. It never decorates, and nothing repeats by itself.
 
-### Inputs / Fields
-- **Style:** white Surface, 1px Hairline, 10px corners, 44px high, caret in Lime Ink.
-- **Focus:** border turns Lime Ink plus the 2px focus ring.
-- **Error / Disabled:** error text in danger red with words; disabled at half opacity.
+**The first two blocks of the site only answer.** The first screen is complete and still when it opens. Pointing at a step lights it up. Pointing at a rule in "Correct it once" strikes the old words out and marks the new ones.
 
-### Navigation
-- **Style:** 16px medium labels in 44px targets. The current screen sits on Lime Wash in Lime Ink; the others are Muted Ink and turn Ink on hover. On phones the tabs wrap onto their own row under the logo.
+**From "From four questions to a finished report" down, one scene for each block.** When the reader gets to a block, it shows its point once and then stays still:
 
-### The Highlighter
-A lime band under the lower 38% of a phrase, ink text on top (`.hl`). It marks the single most important phrase of a page (on the landing page: "how you work"). On load it sweeps in once from the left.
+| Block | Scene | Time |
+|---|---|---|
+| Four steps | The agent's parts of the bar fill with gold, in the order of the steps | 520ms each, the second 320ms after the first |
+| The folder | The line `corrections.md` is written into the folder | 520ms |
+| Privacy, the last button | None: they are text and a button, there is nothing to show | |
 
-### The Closing Panel
-The landing page ends on an ink panel with Paper text, secondary text at 75% Paper, and the lime primary action: the darkest, calmest surface on the page, used once.
+**Everywhere, in the app too:**
 
-### Motion
-The landing page has one authored moment, played once on load, about a second long: the logo's bookmark drops into place and blinks, and the highlighter sweeps under the hero phrase. Pointing at the logo makes it blink again. Everything else is 150ms state feedback; app content fades in with a 4px rise in 200ms. With `prefers-reduced-motion` none of it plays and every element is shown in its final state.
+- Feedback (hover, press) takes 150ms. A panel or a screen in the app takes up to 260ms.
+- A pressed button goes down 1px. The arrow of a link moves 4px towards where it leads. The logo blinks.
+- The gold tile in the app's navigation slides to the chosen section.
+- The landing page and the install guide change into each other in 180ms, and the logo stays in its place.
+- The curve is `cubic-bezier(0.16, 1, 0.3, 1)`: quick start, soft stop, no bounce.
 
-## Do's and Don'ts
+**Limits**
 
-### Do:
-- **Do** put Ink on lime and Lime Ink wherever the accent's hue must be read as text, a border or a focus ring.
-- **Do** keep one primary (lime) action per view; everything else is secondary or ghost.
-- **Do** hold prose to the 680px measure on the logo's left edge, and let tables, grids and screenshots use the wide container.
-- **Do** take every colour from `tokens.css` through Tailwind's utilities; regenerate brand files with `npm run assets` and pictures with `npm run screenshots` after a token changes.
-- **Do** give every animation a reduced-motion path and keep content visible before and after it plays.
+- Only `transform`, `opacity`, `clip-path` and the size of a background move. Nothing on the page changes its place because of an animation.
+- No animation library. A scene is written in CSS (`landing.css`, Motion); `landing.ts` only says when the reader is there, with the classes `wait` and `play`.
+- Everything is readable before a scene, without the script, on paper, and with `prefers-reduced-motion`, when nothing moves at all.
+- A scene is at most 1 second and never holds the reader: scrolling past it is always possible.
+- No reveals of text or headings on scroll, no floating, no parallax, no loops.
 
-### Don't:
-- **Don't** set lime text, lime borders or lime focus rings on Paper or Surface.
-- **Don't** highlight more than one phrase per page, or use the highlighter as decoration.
-- **Don't** add gradients, glass, glow, a second accent or a dark theme.
-- **Don't** add shadows to resting cards or combine a border with a shadow.
-- **Don't** put a small label above a heading; context goes in a sentence under it.
-- **Don't** add scroll-triggered reveals or entrance animations to sections; the landing page has its one moment.
+## Words
+
+- Short sentences, everyday words, no terms an office worker would have to look up.
+- A heading makes a claim, the text under it gives the proof.
+- Name who does what: "Your agent writes it down", "Look it over".
+- Say only what is true today. No customers, quotes, prices or numbers that we do not have. Sarah is a fictional example and her numbers come from the sample base; the build puts them on the page.
+- Name only the agents we have tested (`testedAgents` in `site.config.json`).
+
+## The landing page
+
+One order, one job for each block:
+
+1. **Gray.** The promise in one wide line, two buttons, and the process in a dark window over the lower edge: five steps side by side, on a tablet and a phone one under the other.
+2. **Dark band.** Why it gets better: each rule, what the agent wrote first and what it writes now.
+3. **Gray.** How it starts: four steps on one track.
+4. **Gray.** Where it lives: the folder, the agents, the skills.
+5. **Gray.** Privacy, with links that prove it.
+6. **Dark band** down to the end of the page. One button: look around first.
+
+It stays under 100 KB without images and under 650 words.
+
+## The app
+
+A tool for a working day: dense, calm, the same places on every screen.
+
+- **Navigation:** a dark 236px column on the left with the sections (Profile, Skills), and at its bottom the open folder, Refresh and History; in the example, who it is and the way to start. Below 900px the sections move to a dark bar at the bottom of the screen, with at most five places.
+- **Current section:** its icon stands on a gold tile, and the tile slides to the next section.
+- **A screen:** its title and what can be done with it, then the main column and, from 1240px, a 304px column beside it. On a narrower screen the two stand one under the other. All of it stands on the gray.
+- **Order on the profile:** one suggestion, then the processes, then goals and terms; people and clients beside them.
+- **Lists, not cards:** rows are divided by a hairline. A process is one 72px row: its name, its track, the share of an agent, the hours a year. The whole row opens it.
+- **At most one gold panel:** the suggestion. The words to run a process, and what the agent should know, stand on a dark panel.
+- **Empty is a next step:** an empty list says in a sentence what fills it and gives the words for the agent.
+- **Dense, not empty:** screen titles 30px, sections 20px, rows 72px. The one big title is on the first screen, where the folder is chosen.
+
+**When it grows** (not built yet): a new section is one more line in the column; a sixth one goes under "More" on a phone. A long list with details, clients for example, stands on the left with a search and the open item on the right; on a phone the item takes the whole screen with a way back. A person's account belongs at the bottom of the column.
+
+## Do and don't
+
+**Do**
+- Show a real piece of work before you write about it.
+- Keep gold for what the agent does and for the main button, and check that a new gold thing is one of the two.
+- Write who does it on the pill. The colour only repeats the words.
+- Put a dark block together with the class `panel`, not with colours of its own.
+- Take every colour from `tokens.css`. After a token changes run `npm run assets` and `npm run screenshots`, and change it here: a test compares the two.
+- Check at 375px, by keyboard and with reduced motion.
+
+**Don't**
+- Don't fill a mark halfway. A half-filled tick looked like a mistake.
+- Don't add a second gray, a second accent, a gradient, glass or a glow.
+- Don't write in gold on a light surface.
+- Don't put a box around a part of a screen: a hairline and space are enough.
+- Don't build a page from equal cards with an icon, a heading and a line of text.
+- Don't animate what has not changed, and don't make the first screen move by itself.

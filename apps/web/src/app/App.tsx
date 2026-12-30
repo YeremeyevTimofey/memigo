@@ -19,38 +19,41 @@ function Shell({ route }: { route: Route }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3">
         Skip to content
       </a>
-      <Header route={route} />
-      <main id="main" className="wide gutter py-8 md:py-12" aria-busy={loading}>
-        {store.mode === 'demo' ? <p className="t-secondary mb-4">Example data: changes you try here are not saved.</p> : null}
-        {loadError ? (
-          <div role="alert" className="measure rounded-md bg-danger-soft p-4 text-danger">
-            <p>Memigo could not read the folder: {loadError}</p>
-            {store instanceof FsStore ? (
-              <div className="mt-3 flex flex-wrap gap-2 text-ink">
-                <Button
-                  onClick={async () => {
-                    if (await requestFolderAccess(store.handle)) await refresh();
-                  }}
-                >
-                  Allow access again
-                </Button>
-                <Button variant="secondary" onClick={closeFolder}>
-                  Choose another folder
-                </Button>
+      <div className="shell">
+        <Header route={route} />
+        <div className="screen">
+          <main id="main" aria-busy={loading}>
+            {loadError ? (
+              <div role="alert" className="rounded-lg bg-danger-soft p-5 text-danger">
+                <p>Memigo could not read the folder: {loadError}</p>
+                {store instanceof FsStore ? (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button
+                      onClick={async () => {
+                        if (await requestFolderAccess(store.handle)) await refresh();
+                      }}
+                    >
+                      Allow access again
+                    </Button>
+                    <Button variant="secondary" onClick={closeFolder}>
+                      Choose another folder
+                    </Button>
+                  </div>
+                ) : null}
               </div>
-            ) : null}
-          </div>
-        ) : !snap ? (
-          <p className="t-secondary">Reading your folder…</p>
-        ) : route.screen === 'process' && route.process ? (
-          <ProcessScreen slug={route.process} />
-        ) : route.screen === 'skills' ? (
-          <SkillsScreen />
-        ) : (
-          <ProfileScreen />
-        )}
-      </main>
-      <SiteFooter />
+            ) : !snap ? (
+              <p className="t-secondary">Reading your folder…</p>
+            ) : route.screen === 'process' && route.process ? (
+              <ProcessScreen slug={route.process} />
+            ) : route.screen === 'skills' ? (
+              <SkillsScreen />
+            ) : (
+              <ProfileScreen />
+            )}
+          </main>
+          <SiteFooter />
+        </div>
+      </div>
     </>
   );
 }

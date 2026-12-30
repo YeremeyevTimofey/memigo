@@ -1,5 +1,3 @@
-import '../styles/landing.css';
-
 /**
  * The install guide is static HTML. This adds a Copy button to every command and config block, if the browser
  * allows it. Without JavaScript the text is still selectable.
@@ -9,7 +7,7 @@ for (const pre of document.querySelectorAll<HTMLElement>('pre[data-copy]')) {
   if (!wrap || !navigator.clipboard) continue;
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'mt-1 inline-flex h-11 min-w-11 items-center justify-end rounded-md px-2 text-[15px] font-medium text-accent-ink underline underline-offset-4';
+  button.className = 'mt-1 inline-flex h-11 min-w-11 items-center justify-end rounded-md px-2 text-[15px] font-medium text-link underline underline-offset-4';
   button.textContent = 'Copy';
   button.setAttribute('aria-label', `Copy: ${pre.getAttribute('aria-label') ?? 'text'}`);
   button.addEventListener('click', async () => {

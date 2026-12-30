@@ -18,7 +18,7 @@ export function DialogContent({
       <DialogPrimitive.Overlay className="appear fixed inset-0 z-40 bg-ink/40" />
       <DialogPrimitive.Content
         className={cn(
-          'appear fixed left-1/2 top-4 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 flex-col rounded-lg border border-line bg-surface md:top-10',
+          'appear fixed left-1/2 top-4 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 flex-col rounded-lg bg-surface shadow-dialog md:top-10',
           wide ? 'max-w-4xl' : 'max-w-2xl',
           className,
         )}
@@ -27,7 +27,7 @@ export function DialogContent({
         {children}
         <DialogPrimitive.Close
           aria-label="Close"
-          className="absolute right-1 top-1 inline-flex size-11 items-center justify-center rounded-md text-muted hover:text-ink"
+          className="absolute right-1 top-1 inline-flex size-11 items-center justify-center rounded-md text-muted transition-colors duration-150 hover:bg-ink/6 hover:text-ink"
         >
           <X size={20} aria-hidden />
         </DialogPrimitive.Close>
@@ -46,7 +46,7 @@ export const DialogFooter = ({ className, ...props }: HTMLAttributes<HTMLDivElem
   <div className={cn('flex flex-wrap justify-end gap-2 border-t border-line px-4 py-3 md:px-6', className)} {...props} />
 );
 export const DialogTitle = ({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) => (
-  <DialogPrimitive.Title className={cn('t-h3', className)} {...props} />
+  <DialogPrimitive.Title className={cn('t-h2', className)} {...props} />
 );
 export const DialogDescription = ({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) => (
   <DialogPrimitive.Description className={cn('t-secondary mt-1', className)} {...props} />

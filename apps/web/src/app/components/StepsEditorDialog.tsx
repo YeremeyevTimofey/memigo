@@ -4,11 +4,10 @@ import { useEffect, useState } from 'react';
 import { useApp } from '../context';
 import { Button } from './ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
-import { Input } from './ui/input';
+import { Input, Select } from './ui/input';
 import { LEVEL_LABEL } from './Pipeline';
 
 type Row = PipelineStep & { key: number };
-const select = 'h-11 rounded-md border border-line bg-surface px-3 text-base text-ink focus-visible:border-accent-ink';
 
 /** Edit the steps of a process: rename, reorder, say how much of each an agent can do. Skill links and ideas travel with their step. */
 export function StepsEditorDialog({ proc, open, onOpenChange }: { proc: ProcessInfo; open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -50,17 +49,16 @@ export function StepsEditorDialog({ proc, open, onOpenChange }: { proc: ProcessI
         </DialogHeader>
         <DialogBody className="space-y-3">
           {rows.length === 0 ? <p className="t-secondary">No steps yet. Add the first one.</p> : null}
-          <ol className="m-0 list-none space-y-3 p-0">
+          <ol className="divide-y divide-line border-y border-line">
             {rows.map((r, i) => (
-              <li key={r.key} className="rounded-md border border-line p-3">
+              <li key={r.key} className="py-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="t-secondary w-6 tabular-nums" aria-hidden>
                     {i + 1}.
                   </span>
                   <Input value={r.title} onChange={(e) => patch(r.key, { title: e.target.value })} aria-label={`Step ${i + 1}`} className="min-w-0 flex-1 basis-60" />
-                  <select
+                  <Select
                     aria-label={`Who does step ${i + 1}`}
-                    className={select}
                     value={r.auto ?? ''}
                     onChange={(e) => patch(r.key, { auto: (e.target.value || undefined) as PipelineStep['auto'] })}
                   >
@@ -70,7 +68,7 @@ export function StepsEditorDialog({ proc, open, onOpenChange }: { proc: ProcessI
                         {LEVEL_LABEL[a]}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   <Button variant="ghost" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move step ${i + 1} up`}>
                     <ArrowUp size={20} aria-hidden />
                   </Button>

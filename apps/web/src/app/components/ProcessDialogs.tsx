@@ -11,9 +11,9 @@ import { useEffect, useState } from 'react';
 import { useApp } from '../context';
 import { Button } from './ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
-import { Input, Textarea } from './ui/input';
+import { Input, Select, Textarea } from './ui/input';
 import { Label } from './ui/label';
-import { cn } from '../lib/cn';
+import { Notice } from './ui/notice';
 
 const MAX_UPLOAD = 200_000;
 
@@ -62,11 +62,8 @@ export function AddExampleDialog({ proc, open, onOpenChange }: { proc: ProcessIn
           <fieldset className="flex flex-wrap gap-2">
             <legend className="mb-1 block text-[15px] font-medium">This example is</legend>
             {(['good', 'bad'] as const).map((k) => (
-              <label
-                key={k}
-                className={cn('inline-flex h-11 cursor-pointer items-center gap-2 rounded-md border px-4', kind === k ? 'border-accent-ink bg-accent-soft text-accent-ink' : 'border-line')}
-              >
-                <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="accent-[var(--accent-ink)]" />
+              <label key={k} className="option">
+                <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
                 {k === 'good' ? 'A good one to copy' : 'One to avoid'}
               </label>
             ))}
@@ -81,9 +78,9 @@ export function AddExampleDialog({ proc, open, onOpenChange }: { proc: ProcessIn
             <p className="t-secondary">Text files only (.md, .txt, .csv). For Word or PDF files, copy the text and paste it above.</p>
           </div>
           {error ? (
-            <p role="alert" className="rounded-md bg-danger-soft p-3 text-[15px] text-danger">
+            <Notice tone="danger" role="alert">
               {error}
-            </p>
+            </Notice>
           ) : null}
         </DialogBody>
         <DialogFooter>
@@ -130,7 +127,6 @@ export function EditDetailsDialog({ proc, open, onOpenChange }: { proc: ProcessI
     await propose(plan, { title: `Edit “${proc.fm.title}”` });
   };
 
-  const select = 'h-11 w-full rounded-md border border-line bg-surface px-3 text-base text-ink focus-visible:border-accent-ink';
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -146,13 +142,13 @@ export function EditDetailsDialog({ proc, open, onOpenChange }: { proc: ProcessI
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="d-freq">How often</Label>
-              <select id="d-freq" className={select} value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value as typeof form.frequency })}>
+              <Select id="d-freq" className="w-full" value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value as typeof form.frequency })}>
                 {FREQUENCIES.map((f) => (
                   <option key={f} value={f}>
                     {FREQUENCY_LABEL[f]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="space-y-1">
               <Label htmlFor="d-min">Minutes per run</Label>
@@ -160,13 +156,13 @@ export function EditDetailsDialog({ proc, open, onOpenChange }: { proc: ProcessI
             </div>
             <div className="space-y-1">
               <Label htmlFor="d-auto">Can it be automated?</Label>
-              <select id="d-auto" className={select} value={form.automation} onChange={(e) => setForm({ ...form, automation: e.target.value as typeof form.automation })}>
+              <Select id="d-auto" className="w-full" value={form.automation} onChange={(e) => setForm({ ...form, automation: e.target.value as typeof form.automation })}>
                 {AUTOMATIONS.map((a) => (
                   <option key={a} value={a}>
                     {AUTOMATION_LABEL[a]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="space-y-1">
               <Label htmlFor="d-percent">Share an agent can do, % (your estimate)</Label>
@@ -180,9 +176,9 @@ export function EditDetailsDialog({ proc, open, onOpenChange }: { proc: ProcessI
             ) : null}
           </div>
           {error ? (
-            <p role="alert" className="rounded-md bg-danger-soft p-3 text-[15px] text-danger">
+            <Notice tone="danger" role="alert">
               {error}
-            </p>
+            </Notice>
           ) : null}
         </DialogBody>
         <DialogFooter>

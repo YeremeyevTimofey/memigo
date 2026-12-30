@@ -34,13 +34,14 @@ The site has three surfaces: the landing page `/`, the install guide `/install` 
 
 - Name: Memigo, memory + amigo: a friend who remembers how you work. No "magic", no "AI-powered".
 - Tagline: "Your AI remembers how you work".
-- Logo: a lime bookmark with a face. The bookmark keeps the place, the face is the friend.
-- "Sarah" on the landing page is a fictional demo persona; all her numbers come from the demo base.
+- Logo: a gold bookmark with a face. The bookmark keeps the place, the face is the friend.
+- How it looks: the brand book in `DESIGN.md`. Work in plain sight; gold marks what the agent does.
+- "Sarah" on the landing page is a fictional demo persona; her process, report and folder come from the demo base and are drawn at build time (`src/landing/example.ts`).
 
 ## Evidence on Hand
 
-- Product screenshots from the real app: `public/shots/step-2…4`. The interview picture and the three Claude Desktop install pictures are drawn illustrations (`scripts/assets/mocks/`).
-- Industry figures on the landing page (85%, 25%, 1 in 3) come from the specification and are labelled "Industry figures, 2026".
+- The process, the report before and after its corrections, and the folder on the landing page are drawn from `src/demo-data/summary.json`. The landing page has no pictures.
+- The README shows a real screen of the app (`public/shots/step-2-processes.png`). The three Claude Desktop pictures on `/install` are drawn illustrations.
 - No customers, testimonials, press or pricing exist; none may be invented.
 
 ## Product Principles

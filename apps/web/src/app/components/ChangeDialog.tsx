@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from './ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
 import { Badge } from './ui/badge';
+import { Notice } from './ui/notice';
 import { DiffView } from './DiffView';
 
 export interface ProposeOptions {
@@ -73,16 +74,16 @@ export function ChangeDialog({
             </p>
           ))}
           {error ? (
-            <p role="alert" className="rounded-md bg-danger-soft p-3 text-[15px] text-danger">
+            <Notice tone="danger" role="alert">
               {error}
-            </p>
+            </Notice>
           ) : null}
         </DialogBody>
         <DialogFooter>
           <Button variant="secondary" onClick={cancel} disabled={busy}>
             Cancel
           </Button>
-          <Button onClick={apply} disabled={busy}>
+          <Button variant={changes.some((change) => changeKind(change) === 'delete') ? 'remove' : 'primary'} onClick={apply} disabled={busy}>
             {busy ? 'Saving…' : (pending?.options.applyLabel ?? 'Apply')}
           </Button>
         </DialogFooter>

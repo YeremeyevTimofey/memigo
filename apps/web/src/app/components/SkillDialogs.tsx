@@ -23,13 +23,13 @@ const CATEGORY_LABEL: Record<string, string> = {
 
 function FindingRow({ f }: { f: Finding }) {
   return (
-    <li className="rounded-md border border-line bg-surface p-3">
+    <li className="border-t border-ink/12 py-3">
       <p className="font-medium">{f.message}</p>
       <p className="t-secondary mt-1">
         {CATEGORY_LABEL[f.category] ?? f.category}
-        {f.line ? ` · line ${f.line}` : ''}
+        {f.line ? `, line ${f.line}` : ''}
       </p>
-      {f.text && f.line ? <code className="mt-2 block break-words rounded-sm bg-bg p-2">{f.text}</code> : null}
+      {f.text && f.line ? <code className="mt-2 block break-words rounded-sm bg-surface p-2">{f.text}</code> : null}
     </li>
   );
 }
@@ -56,7 +56,7 @@ export function ScanPanel({ result }: { result: Pick<ImportResult, 'scan' | 'err
             <ShieldAlert size={20} aria-hidden /> High risk: look before you add it
           </p>
           <p className="mt-1 text-danger">Memigo does not block it, the decision is yours. Read the lines below and add it only if you trust where it came from. Whatever it says, an imported skill can never write to your folder, read outside it or use the network.</p>
-          <ul className="mt-3 space-y-2 text-ink">
+          <ul className="mt-3 -mb-1 text-ink">
             {scan.red.map((f, i) => (
               <FindingRow key={i} f={f} />
             ))}
@@ -64,15 +64,15 @@ export function ScanPanel({ result }: { result: Pick<ImportResult, 'scan' | 'err
         </div>
       ) : null}
       {scan.yellow.length > 0 ? (
-        <div className="rounded-md bg-warning-soft p-4">
-          <p className="flex items-center gap-2 font-medium text-warning-ink">
+        <div className="rounded-md warning-line p-4">
+          <p className="flex items-center gap-2 font-medium text-warning">
             <TriangleAlert size={20} aria-hidden /> {scan.red.length > 0 ? 'Also worth knowing' : 'Nothing blocks it. Worth knowing:'}
           </p>
-          <ul className="mt-3 space-y-2 text-ink">
+          <ul className="mt-3 -mb-1 text-ink">
             {scan.yellow.map((f, i) => (
-              <li key={i} className="rounded-md border border-line bg-surface p-3">
+              <li key={i} className="border-t border-ink/12 py-3">
                 <p>{f.message || YELLOW_MESSAGE[f.category as keyof typeof YELLOW_MESSAGE]}</p>
-                {f.text && f.line ? <code className="mt-2 block break-words rounded-sm bg-bg p-2">{f.text}</code> : null}
+                {f.text && f.line ? <code className="mt-2 block break-words rounded-sm bg-surface p-2">{f.text}</code> : null}
               </li>
             ))}
           </ul>
@@ -80,7 +80,7 @@ export function ScanPanel({ result }: { result: Pick<ImportResult, 'scan' | 'err
       ) : null}
       {scan.red.length === 0 && scan.yellow.length === 0 ? (
         <div className="rounded-md bg-success-soft p-4">
-          <p className="flex items-center gap-2 font-medium text-success-ink">
+          <p className="flex items-center gap-2 font-medium text-success">
             <ShieldCheck size={20} aria-hidden /> Nothing risky found
           </p>
           <p className="mt-1">Nothing in it deletes files, sends data out, asks for passwords or changes how your AI behaves.</p>
@@ -131,14 +131,14 @@ export function ImportPreviewDialog({
             <div className="flex flex-wrap items-center gap-2">
               <span className="t-secondary">Permissions it asks for:</span>
               <CapabilityBadges capabilities={result.preview.capabilities} />
-              <Badge tone="muted">{result.preview.words} words</Badge>
+              <Badge tone="neutral">{result.preview.words} words</Badge>
             </div>
           ) : null}
           <div>
             <h3 id="import-text-h" className="mb-2 font-medium">
               Full text
             </h3>
-            <pre role="region" tabIndex={0} aria-labelledby="import-text-h" className="max-h-[40dvh] overflow-auto whitespace-pre-wrap break-words rounded-md border border-line bg-bg p-3">
+            <pre role="region" tabIndex={0} aria-labelledby="import-text-h" className="max-h-[40dvh] overflow-auto whitespace-pre-wrap break-words rounded-md bg-bg p-4">
               {content}
             </pre>
           </div>
@@ -195,7 +195,7 @@ export function ViewSkillDialog({ skill, onClose, profileText }: { skill: Skill 
             </p>
           ) : null}
           {scan ? <ScanPanel result={{ scan, error: null }} /> : null}
-          <pre role="region" tabIndex={0} aria-label={`Text of ${skill?.name ?? 'the skill'}`} className="max-h-[50dvh] overflow-auto whitespace-pre-wrap break-words rounded-md border border-line bg-bg p-3">
+          <pre role="region" tabIndex={0} aria-label={`Text of ${skill?.name ?? 'the skill'}`} className="max-h-[50dvh] overflow-auto whitespace-pre-wrap break-words rounded-md bg-bg p-4">
             {skill?.raw}
           </pre>
         </DialogBody>

@@ -2,41 +2,71 @@
  * The design system's single source of values (§12C, see DESIGN.md). Components use these through
  * Tailwind (see theme.css) and never write a colour themselves.
  *
- * Neutral paper and ink, plus one bright accent: lime, the colour of the bookmark in the logo. Lime
- * is a fill (the logo, the primary action, highlights, selection) with ink on it. It is never
- * text on a light ground: text, borders and focus rings in the accent's hue use --accent-ink.
+ * One light gray ground, dark panels on it, and gold. Gold marks what the agent does and the one main button.
+ * It is a fill with ink on it: on a light ground gold text and gold lines use --accent-ink.
  */
 :root {
-  --bg: #fafaf9;
-  --surface: #ffffff;
-  --text: #18181b;
-  --text-muted: #61616a;
-  --border: #e4e4e7;
-  --accent: #b4e41c;
-  --accent-hover: #9fc918;
-  --accent-soft: #f1fad2;
-  --accent-ink: #46720b;
-  --on-accent: #18181b;
-  --warning: #b45309;
-  --danger: #b91c1c;
-  --success: #15803d;
+  color-scheme: light;
 
-  /* Text on the 8% tints needs a touch more depth to reach 4.5:1 (§12C.5). Same hue, used only for text. */
-  --warning-ink: #a14a08;
-  --success-ink: #146c36;
+  /* the ground, what lies on it, and text */
+  --bg: #e0e0de;
+  --surface: #fbfbfa;
+  --quiet: #cececa;
+  --text: #262624;
+  --text-muted: #565654;
+  --border: #c6c6c2;
+  --border-control: #75726a;
 
-  /* derived tints */
-  --warning-soft: color-mix(in srgb, var(--warning) 8%, transparent);
-  --danger-soft: color-mix(in srgb, var(--danger) 8%, transparent);
-  --success-soft: color-mix(in srgb, var(--success) 8%, transparent);
-  /* the hover border of secondary buttons and cards: ink at 38% over the page */
-  --border-strong: color-mix(in srgb, var(--text) 38%, var(--bg));
+  /* gold, and cream: the paper a finished result is written on */
+  --accent: #edc35c;
+  --accent-hover: #d1ad54;
+  --accent-soft: #f3e8cb;
+  --accent-ink: #6e540a;
+  --on-accent: #262624;
+  --cream: #f3e8cb;
+  --mark: color-mix(in srgb, var(--accent) 55%, var(--cream));
+
+  /* the two helpers: mint for parts and links, coral for what was wrong */
+  --mint: #7cc4bc;
+  --coral: #ec836c;
+  --coral-hover: #d07662;
+  --link: #1c655f;
+
+  /* a dark panel: see .panel in brand.css, which turns the names above over to these */
+  --ink: #262624;
+  --ink-raised: #30302d;
+  --ink-hover: #3a3a36;
+  --ink-line: #4a4944;
+  --ink-control: #918e84;
+  --ink-soft: #33290f;
+  --ink-accent-hover: #efcb75;
+  --on-ink: #f5edda;
+  --on-ink-muted: #b7b1a3;
+
+  /* states: they say their meaning in words too */
+  --warning: #6e540a;
+  --warning-line: #bcb08e;
+  --danger: #9f422b;
+  --danger-soft: #fce9e5;
+  --success: #1c655f;
+  --success-soft: #ddf0ee;
 
   --r-sm: 6px;
   --r-md: 10px;
   --r-lg: 14px;
+  --r-xl: 18px;
 
-  --sh-menu: 0 4px 16px -4px rgba(24, 24, 27, 0.12);
+  /* What can be pressed has a dark outline and a small shadow, and so has the logo. Panels turn both off. */
+  --edge: #262624;
+  --edge-line: #262624;
+  --lift: 0 1px 2px rgb(38 38 36 / 0.2), 0 4px 10px -3px rgb(38 38 36 / 0.32);
+  --lift-down: 0 1px 1px rgb(38 38 36 / 0.25);
+  --lift-logo: drop-shadow(0 1px 1px rgb(38 38 36 / 0.22)) drop-shadow(0 2px 3px rgb(38 38 36 / 0.22));
+
+  /* What floats */
+  --sh-window: 0 24px 60px -24px rgb(38 38 36 / 0.5);
+  --sh-dialog: 0 24px 64px -16px rgb(38 38 36 / 0.45);
+  --sh-folder: 0 20px 50px -28px rgb(38 38 36 / 0.45);
 
   --f-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --f-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
@@ -44,8 +74,7 @@
   --measure: 680px;
   --wide: 1120px;
 
-  /* Motion: quick feedback, one slower entrance on the landing page, a calm deceleration for both. */
+  /* Motion: quick feedback with a calm deceleration. The scenes of the landing page set their own times. */
   --duration: 150ms;
-  --duration-enter: 700ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }

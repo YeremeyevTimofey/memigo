@@ -106,7 +106,7 @@ export function HistoryDialog({ open, onOpenChange }: { open: boolean; onOpenCha
               <Button className="mb-4" onClick={() => void restore(changes[0]!)}>
                 <RotateCcw size={20} aria-hidden /> Undo the last change
               </Button>
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-line border-t border-line">
                 {changes.slice(0, 40).map((c) => (
                   <li key={c.time} className="flex items-center justify-between gap-3 py-2">
                     <div className="min-w-0">

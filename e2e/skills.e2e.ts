@@ -83,7 +83,7 @@ describe('skills made on request, shown and taken elsewhere', () => {
   it('lists the skills the agent made, says where each came from, and downloads one as a zip that another agent can import', async () => {
     const { page, close } = await skillsScreen({ agentBase: true });
     try {
-      const card = page.locator('h3', { hasText: 'number-puller' }).locator('xpath=ancestor::div[contains(@class,"rounded")][1]');
+      const card = page.locator('h3', { hasText: 'number-puller' }).locator('xpath=ancestor::li[1]');
       await card.waitFor();
       expect(await card.innerText()).toContain('From “Weekly client report”, step 1');
       expect(await card.innerText()).not.toContain('Imported');

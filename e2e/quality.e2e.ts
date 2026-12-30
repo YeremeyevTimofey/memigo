@@ -71,8 +71,8 @@ describe('the deployed headers (dist/_headers, built from the template) really w
     await page.goto(`${site.origin}/`, { waitUntil: 'networkidle' });
     expect(await page.evaluate(() => document.fonts.check('600 16px Geist'))).toBe(true);
     expect(await page.evaluate(() => [...document.images].every((i) => i.naturalWidth > 0))).toBe(true);
-    // the display heading grows with the screen: 60px, its largest size, at 1280px
-    expect(await page.locator('h1').evaluate((h) => getComputedStyle(h).fontSize)).toBe('60px');
+    // the display heading grows with the screen: 5.1% of its width at 1280px
+    expect(await page.locator('h1').evaluate((h) => getComputedStyle(h).fontSize)).toBe('65.28px');
     expect(violations).toEqual([]);
     await context.close();
   });
@@ -294,28 +294,21 @@ describe('colour tokens (acceptance 6, 41)', () => {
     return (hi + 0.05) / (lo + 0.05);
   };
   const pairs: [string, string, number][] = [
-    ['text', 'bg', 4.5], ['text', 'surface', 4.5], ['text-muted', 'bg', 4], ['text-muted', 'surface', 4], ['text-muted', 'accent-soft', 4],
-    ['warning-ink', 'bg', 4.5], ['warning-ink', 'surface', 4.5], ['success-ink', 'bg', 4.5], ['success-ink', 'surface', 4.5],
-    // lime is a fill with ink on it; text, borders and focus rings in its hue use accent-ink
-    ['on-accent', 'accent', 4.5], ['on-accent', 'accent-hover', 4.5], ['accent-ink', 'bg', 4.5], ['accent-ink', 'surface', 4.5], ['accent-ink', 'accent-soft', 4.5],
-    ['text', 'accent-soft', 4.5], ['bg', 'text', 4.5], ['accent', 'text', 3],
-    ['warning', 'bg', 4.5], ['danger', 'bg', 4.5], ['success', 'bg', 4.5], ['warning', 'surface', 4.5], ['danger', 'surface', 4.5], ['success', 'surface', 4.5],
+    // the gray ground and what lies on it
+    ['text', 'bg', 4.5], ['text', 'surface', 4.5], ['text', 'quiet', 4.5], ['text', 'cream', 4.5],
+    ['text-muted', 'bg', 4.5], ['text-muted', 'surface', 4.5], ['text-muted', 'quiet', 4.5],
+    ['link', 'bg', 4.5], ['link', 'surface', 4.5], ['border-control', 'bg', 3], ['border-control', 'surface', 3],
+    // gold is a fill with ink on it; gold text and gold lines on a light ground use accent-ink
+    ['on-accent', 'accent', 4.5], ['on-accent', 'accent-hover', 4.5], ['on-accent', 'ink-accent-hover', 4.5],
+    ['accent-ink', 'bg', 4.5], ['accent-ink', 'surface', 4.5],
+    // a dark panel: text, gold text, the quiet pill, struck words, icons and the edge of a field
+    ['on-ink', 'ink', 4.5], ['on-ink', 'ink-raised', 4.5], ['on-ink', 'ink-hover', 4.5], ['on-ink', 'ink-line', 4.5], ['on-ink', 'ink-soft', 4.5],
+    ['on-ink-muted', 'ink', 4.5], ['on-ink-muted', 'ink-raised', 4.5], ['on-ink-muted', 'ink-hover', 4.5],
+    ['accent', 'ink', 4.5], ['accent', 'ink-raised', 4.5], ['accent', 'ink-soft', 4.5], ['coral', 'ink', 4.5], ['mint', 'ink', 3], ['ink-control', 'ink', 3],
+    // states, and the button that deletes
+    ['warning', 'bg', 4.5], ['warning', 'surface', 4.5], ['danger', 'bg', 4.5], ['danger', 'surface', 4.5], ['danger', 'danger-soft', 4.5],
+    ['success', 'bg', 4.5], ['success', 'surface', 4.5], ['success', 'success-soft', 4.5], ['on-accent', 'coral', 4.5], ['on-accent', 'coral-hover', 4.5],
   ];
-  const mixOver = (fg: string, bg: string, p: number) => {
-    const f = [1, 3, 5].map((i) => parseInt(fg.slice(i, i + 2), 16));
-    const b = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16));
-    return `#${f.map((v, i) => Math.round(v * p + b[i]! * (1 - p)).toString(16).padStart(2, '0')).join('')}`;
-  };
-  for (const [fg, tint] of [['warning-ink', 'warning'], ['success-ink', 'success'], ['danger', 'danger']] as const) {
-    for (const base of ['bg', 'surface']) {
-      it(`${fg} text on the 8% ${tint} tint over ${base} is at least 4.5:1`, () => {
-        expect(ratio(token(fg), mixOver(token(tint), token(base), 0.08))).toBeGreaterThanOrEqual(4.5);
-      });
-    }
-  }
-  it('secondary text on the ink block (bg at 75%) is at least 4.5:1', () => {
-    expect(ratio(mixOver(token('bg'), token('text'), 0.75), token('text'))).toBeGreaterThanOrEqual(4.5);
-  });
   for (const [fg, bg, min] of pairs) {
     it(`${fg} on ${bg} is at least ${min}:1`, () => {
       expect(ratio(token(fg), token(bg))).toBeGreaterThanOrEqual(min);

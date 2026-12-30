@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Browser } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { devices } from 'playwright';
 import { launch, serve, trackForeignRequests, type Site } from './harness';
 
@@ -28,20 +28,18 @@ describe('landing page (acceptance 32-34, 40)', () => {
       expect(await page.locator('h1').innerText()).toBe('Your AI assistant finally knows how you work');
       await expect(page.getByRole('link', { name: 'See a filled example' }).first().getAttribute('href')).resolves.toBe('/app?demo=1');
       await expect(page.getByRole('link', { name: 'Start with my folder' }).getAttribute('href')).resolves.toBe('/app');
-      for (const heading of ['Most people have the tool', 'How it works', 'What you get', 'Private by design']) {
+      for (const heading of ['Correct it once', 'From four questions to a finished report', 'A folder that is yours', 'Nothing leaves your computer', 'Look around first']) {
         expect(await page.getByRole('heading', { name: new RegExp(heading) }).count(), heading).toBeGreaterThan(0);
       }
-      expect(await page.locator('main li img').count()).toBe(4);
       // the only foreign request is the analytics script
       expect([...new Set(foreign.map((u) => new URL(u).host))]).toEqual(['plausible.io']);
       // weight without images, font included, under 100 KB
       const weight = sizes.filter((s) => !s.type.startsWith('image/')).reduce((sum, s) => sum + s.bytes, 0);
       expect(weight, JSON.stringify(sizes.map((s) => [s.url.replace(site.origin, ''), s.bytes]))).toBeLessThan(100_000);
       expect(sizes.some((s) => s.url.endsWith('geist-latin-variable.woff2'))).toBe(true);
-      // the numbers on the page come from the sample base itself, and the app page carries no analytics
+      // the app page carries no analytics
       const report = await (await page.request.get(`${site.origin}/app/`)).text();
       expect(report).not.toContain('plausible');
-      expect(await page.locator('body').innerText()).toMatch(/Her regular work became \d+ processes, about \d+ hours a year in all/);
       // metadata: favicon, share preview
       expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toBe('https://memigo.org/og.png');
       for (const asset of ['/og.png', '/favicon.svg', '/favicon.ico', '/logo.svg', '/apple-touch-icon.png']) {
@@ -63,8 +61,9 @@ describe('landing page (acceptance 32-34, 40)', () => {
       const folder = page.locator('#cta-folder');
       await expect(folder.getAttribute('aria-disabled')).resolves.toBe('true');
       await expect(folder.getAttribute('href')).resolves.toBeNull();
+      await expect(folder.getAttribute('aria-describedby')).resolves.toBe('cta-note');
       expect(await page.locator('#cta-note').isVisible()).toBe(true);
-      expect(await page.locator('#cta-note').innerText()).toBe('Works in Chrome or Edge');
+      expect(await page.locator('#cta-note').innerText()).toBe('Folder access needs Chrome or Edge on a computer.');
       await expect(page.locator('#cta-demo').getAttribute('href')).resolves.toBe('/app?demo=1');
     } finally {
       await browser.close();
@@ -78,7 +77,61 @@ describe('landing page (acceptance 32-34, 40)', () => {
       await page.route(/plausible\.io/, (route) => route.abort());
       await page.goto(`${site.origin}/`);
       await expect(page.locator('#cta-folder').getAttribute('aria-disabled')).resolves.toBeNull();
-      expect(await page.locator('#cta-note').isHidden()).toBe(true);
+      await expect(page.locator('#cta-folder').getAttribute('href')).resolves.toBe('/app');
+    } finally {
+      await browser.close();
+    }
+  });
+
+  it('moves only as an answer above, and plays one scene for each block below, once', async () => {
+    const browser = await launch.chromium();
+    try {
+      const open = async (reducedMotion: 'reduce' | 'no-preference') => {
+        const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion });
+        const page = await context.newPage();
+        await page.addInitScript(() => {
+          const played: string[] = [];
+          Object.assign(window, { played });
+          document.addEventListener('animationstart', (e) => played.push(e.animationName));
+        });
+        await page.route(/plausible\.io/, (route) => route.abort());
+        await page.goto(`${site.origin}/`, { waitUntil: 'networkidle' });
+        return page;
+      };
+      const played = (page: Page) => page.evaluate(() => (window as unknown as { played: string[] }).played);
+      const running = (page: Page) => page.evaluate(() => document.getAnimations().map((a) => (a as CSSAnimation).animationName ?? 'transition'));
+      const page = await open('no-preference');
+      // the first screen is complete and still
+      expect(await running(page)).toEqual([]);
+      // the blocks below wait, and only a part of each is covered: every word is on the page
+      await expect.poll(() => page.locator('.how li.wait, .tree.wait').count()).toBe(5);
+      expect(await page.locator('.how, .tree').evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === '1'))).toBe(true);
+      // pointing at a rule strikes the old words out, and scrolling to it does not
+      const rule = page.locator('.fixes tbody tr').first();
+      await rule.scrollIntoViewIfNeeded();
+      expect(await running(page)).not.toContain('strike');
+      await rule.hover();
+      expect(await running(page)).toContain('strike');
+      await page.mouse.move(0, 0);
+      // reaching a block plays it, once: going back, or a window that changes its width, does not start it again
+      const scenes = async () => (await played(page)).filter((name) => name !== 'strike');
+      await page.locator('.how').scrollIntoViewIfNeeded();
+      await expect.poll(scenes).toEqual(['pour', 'pour']);
+      await page.locator('.tree').scrollIntoViewIfNeeded();
+      await expect.poll(scenes).toEqual(['pour', 'pour', 'uncover']);
+      await expect.poll(() => page.locator('.how .auto.play, .tree.play').count()).toBe(0);
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.setViewportSize({ width: 600, height: 800 });
+      await page.locator('.how').scrollIntoViewIfNeeded();
+      await page.locator('.tree').scrollIntoViewIfNeeded();
+      expect(await page.locator('.wait').count()).toBe(0);
+      expect(await scenes()).toEqual(['pour', 'pour', 'uncover']);
+      // for people who ask for less motion nothing waits and nothing plays
+      const calm = await open('reduce');
+      await calm.locator('.how').scrollIntoViewIfNeeded();
+      await calm.locator('.tree').scrollIntoViewIfNeeded();
+      expect(await calm.locator('.wait, .play').count()).toBe(0);
+      expect(await running(calm)).toEqual([]);
     } finally {
       await browser.close();
     }
@@ -157,10 +210,10 @@ describe('demo mode works everywhere (acceptance 35, 36, 37)', () => {
         page.on('pageerror', (e) => errors.push(e.message));
         await page.goto(`${site.origin}/app?demo=1`, { waitUntil: 'networkidle' });
         await page.getByRole('heading', { name: 'How you work' }).waitFor();
-        // what this is, and the way to begin: on every screen, in the header, not in a warning strip
+        // what this is, and the way to begin: on every screen, next to the menu, not in a warning strip
         const header = page.getByRole('banner');
-        expect(await header.getByText(/^Example(: Sarah)?$/).filter({ visible: true }).count()).toBe(1); // one text per screen size
-        expect(await page.getByText('Example data: changes you try here are not saved.').isVisible()).toBe(true);
+        expect(await header.getByText(/^Example(: Sarah)?$/).filter({ visible: true }).count()).toBe(1);
+        expect(await page.getByText('Changes you try here are not saved.').isVisible()).toBe(true);
         expect(await header.getByRole('link', { name: 'Start with my folder' }).getAttribute('href')).toBe('/app');
         expect(await page.getByText('Demo mode').count()).toBe(0);
         expect(await header.getByRole('button', { name: 'Refresh from the folder' }).count()).toBe(0); // nothing to refresh in an example
