@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { site } from '../../../scripts/lib/site-node.mjs';
@@ -16,8 +16,7 @@ rmSync(stage, { recursive: true, force: true });
 mkdirSync(path.join(stage, 'server'), { recursive: true });
 cpSync(path.join(root, 'dist/server/index.mjs'), path.join(stage, 'server/index.mjs'));
 cpSync(path.join(repo, 'LICENSE'), path.join(stage, 'LICENSE'));
-const icon = path.join(repo, 'apps/web/public/icon-512.png');
-if (existsSync(icon)) cpSync(icon, path.join(stage, 'icon.png'));
+cpSync(path.join(root, 'icon.png'), path.join(stage, 'icon.png'));
 
 // Addresses come from site.config.json, so the extension and the site always agree.
 const manifest = JSON.parse(readFileSync(path.join(root, 'manifest.json'), 'utf8'));
@@ -29,7 +28,7 @@ manifest.repository = { type: 'git', url: site.githubUrl };
 // The description Claude Desktop shows below its install warning carries the same addresses and the tested agents.
 manifest.long_description = manifest.long_description.replaceAll('{{githubUrl}}', site.githubUrl).replaceAll('{{installUrl}}', site.installUrl).replaceAll('{{otherAgentsOr}}', site.otherAgentsOr);
 if (/\{\{\w+\}\}/.test(manifest.long_description)) throw new Error('manifest.json: an address placeholder in long_description was not filled');
-if (existsSync(icon)) manifest.icon = 'icon.png';
+manifest.icon = 'icon.png';
 writeFileSync(path.join(stage, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 writeFileSync(path.join(stage, 'package.json'), `${JSON.stringify({ name: 'memigo', version: manifest.version, private: true, type: 'module', license: 'MIT' }, null, 2)}\n`);
 

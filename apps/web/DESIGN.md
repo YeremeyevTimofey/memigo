@@ -196,6 +196,9 @@ A bookmark with a face: the bookmark keeps the place, the face is the friend. It
 | On a dark panel | Gold, Ink face | None | None |
 | As an icon | Gold on an Ink tile | None | None |
 | At 16px | The same tile, eyes only | None | None |
+| In Claude Desktop | Gold, Ink face, no tile | Ink, 0.9 of a grid unit | None |
+
+Claude Desktop puts the icon of an extension on a tile of its own, dark or light with its theme. A second tile inside made the bookmark tiny, so this icon has none and fills nine tenths of the picture.
 
 - **Size:** 32px on the site, 27px in the app, never smaller than 16px. The name next to it is Geist: 21px and 650 on the site, 22px and 600 in the app.
 - **Lines are light.** The outline, the smile and the eyes are thin on purpose. Do not make them heavier to "help" a small size: use the 16px drawing.

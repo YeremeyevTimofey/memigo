@@ -64,6 +64,14 @@ describe.skipIf(!existsSync(mcpb))('packed memigo.mcpb (acceptance 7)', () => {
     expect(manifest.user_config.knowledge_base_folder.description).toMatch(/empty folder is fine/);
   });
 
+  it('has the icon drawn for Claude Desktop: 512px, with no ground of its own', () => {
+    const manifest = JSON.parse(readFileSync(path.join(unpacked, 'manifest.json'), 'utf8'));
+    const icon = readFileSync(path.join(unpacked, manifest.icon));
+    expect(icon.equals(readFileSync(path.join(repo, 'apps/mcp-server/icon.png')))).toBe(true);
+    expect([icon.readUInt32BE(16), icon.readUInt32BE(20)]).toEqual([512, 512]);
+    expect(icon.readUInt8(25), 'colour with transparency').toBe(6);
+  });
+
   it('lists the same tools the manifest advertises', async () => {
     const manifest = JSON.parse(readFileSync(path.join(unpacked, 'manifest.json'), 'utf8'));
     const { tools } = await client.listTools();

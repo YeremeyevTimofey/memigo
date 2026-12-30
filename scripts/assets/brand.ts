@@ -55,3 +55,10 @@ export const tileSvg = (): string =>
 /** The same tile redrawn on the 16px grid: whole pixels, and eyes only, because a smile blurs at this size. */
 export const smallTileSvg = (): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" rx="3.5" fill="${COLORS.text}"/><path fill="${COLORS.accent}" d="M4 2h8a1 1 0 0 1 1 1v11h-1l-4-3-4 3H3V3a1 1 0 0 1 1-1z"/><path fill="${COLORS.text}" d="M5 5h2v2H5zM9 5h2v2H9z"/></svg>\n`;
+
+/**
+ * The icon of the extension in Claude Desktop. Claude puts it on a tile of its own, dark or light with its theme, so it
+ * brings none: the mark alone, nearly as large as the picture, and the outline that holds it on a light tile.
+ */
+export const extensionIconSvg = (): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0.5 0.5 23 23">${markPaths(true)}</svg>\n`;

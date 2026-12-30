@@ -1,10 +1,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { COLORS, logoSvg, markPaths, PUBLIC, smallTileSvg, tileSvg } from './assets/brand';
+import { COLORS, extensionIconSvg, logoSvg, markPaths, PUBLIC, REPO, smallTileSvg, tileSvg } from './assets/brand';
 
 // Writes the brand files in apps/web/public: logo.svg, favicon.svg, favicon.ico, apple-touch-icon.png,
-// icon-512.png (the extension's icon) and og.png (the link preview). Run with `npm run assets`.
+// icon-512.png (for lists and directories) and og.png (the link preview), and the extension's icon, apps/mcp-server/icon.png.
+// Run with `npm run assets`.
 mkdirSync(PUBLIC, { recursive: true });
 writeFileSync(path.join(PUBLIC, 'logo.svg'), logoSvg());
 writeFileSync(path.join(PUBLIC, 'favicon.svg'), tileSvg());
@@ -59,6 +60,7 @@ writeFileSync(
 );
 await tile(180, 112, 'apple-touch-icon.png');
 await tile(512, 320, 'icon-512.png');
+writeFileSync(path.join(REPO, 'apps/mcp-server/icon.png'), await svgToPng(extensionIconSvg(), 512));
 
 // Open Graph image: the first screen of the site in short. The name and the tagline on gray, and the dark window with
 // three steps of the example over the lower edge. No screenshots, no people.
@@ -78,4 +80,4 @@ await page.setContent(`<style>${fontFace}
 await page.evaluate(() => document.fonts.ready);
 writeFileSync(path.join(PUBLIC, 'og.png'), await page.screenshot({ type: 'png' }));
 await browser.close();
-console.log('Brand assets written to apps/web/public');
+console.log('Brand assets written to apps/web/public, and the extension icon to apps/mcp-server');
